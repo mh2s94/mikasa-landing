@@ -20,8 +20,8 @@ export default function Contact() {
           className="mx-auto mt-8 max-w-[560px] font-light leading-relaxed text-[#D7E2EA]"
           style={{ fontSize: 'clamp(0.95rem, 1.8vw, 1.25rem)' }}
         >
-          Punya proyek 3D, branding, atau website yang ingin dibuat? Kirim pesan
-          dan ceritakan idemu.
+          Butuh pemasangan atau perawatan jaringan, atau ingin mengirim demo
+          untuk diliput di UNDERGROUND? Kirim pesan dan ceritakan kebutuhanmu.
         </p>
       </FadeIn>
       <FadeIn y={30} delay={0.2} className="mt-12 flex justify-center">
