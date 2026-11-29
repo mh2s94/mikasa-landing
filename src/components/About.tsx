@@ -4,7 +4,7 @@ import FadeIn from './FadeIn'
 import Magnet from './Magnet'
 
 const ABOUT_TEXT =
-  "With more than five years of experience in design, i focus on branding, web design, and user experience, i truly enjoy working with businesses that aim to stand out and present their best image. Let's build something incredible together!"
+  'Halo, saya Mauliyadi Hamsa. Saya mengelola Mikasa Wireless, jaringan Wi-Fi yang dibangun dari perangkat Ruijie dengan dua jalur internet Starlink — saya sendiri yang menangani pemasangan, pemantauan, dan perbaikannya. Di sisi lain, saya Founder & Editor-in-Chief UNDERGROUND, majalah independen yang fokus pada musik extreme.'
 
 type Floating = {
   src: string
