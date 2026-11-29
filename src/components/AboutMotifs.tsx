@@ -102,15 +102,13 @@ function WifiMotif({ reduced }: MotifProps) {
 
 // --- musik (amber) ----------------------------------------------------------
 
-const EQ_BARS = 7
+const EQ_HEIGHTS = [70, 110, 50, 95, 60, 105, 45]
 const EQ_BOTTOM = 130
 
 function EqualizerMotif({ reduced }: MotifProps) {
-  const heights = [70, 110, 50, 95, 60, 105, 45]
   return (
     <svg viewBox="0 0 200 150" className="h-auto w-full" aria-hidden="true">
-      {Array.from({ length: EQ_BARS }).map((_, i) => {
-        const h = heights[i]
+      {EQ_HEIGHTS.map((h, i) => {
         const x = 22 + i * 24
         return (
           <motion.rect
@@ -155,7 +153,7 @@ function VinylMotif({ reduced }: MotifProps) {
   return (
     <svg viewBox="0 0 200 200" className="h-auto w-full" aria-hidden="true">
       <motion.g
-        style={{ transformOrigin: '100px 100px' }}
+        style={{ transformOrigin: '100px 100px', transformBox: 'view-box' }}
         animate={reduced ? undefined : { rotate: 360 }}
         transition={
           reduced

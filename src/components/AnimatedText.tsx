@@ -1,4 +1,10 @@
-import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from 'framer-motion'
 import { useRef, type CSSProperties, type ReactNode } from 'react'
 
 type CharProps = {
@@ -37,10 +43,20 @@ type AnimatedTextProps = {
  */
 export default function AnimatedText({ text, className, style }: AnimatedTextProps) {
   const ref = useRef<HTMLParagraphElement>(null)
+  const reduced = useReducedMotion() ?? false
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start 0.8', 'end 0.2'],
   })
+
+  // Hormati prefers-reduced-motion: tampilkan teks statis tanpa reveal per-huruf.
+  if (reduced) {
+    return (
+      <p ref={ref} className={className} style={style}>
+        {text}
+      </p>
+    )
+  }
 
   const total = text.length
   const words = text.split(' ')

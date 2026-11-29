@@ -28,7 +28,7 @@ export default function About() {
         <FadeIn delay={0.1} y={40} className="max-w-[620px]">
           <AnimatedText
             text={lead}
-            className="hero-heading font-semibold uppercase tracking-wide text-[#D7E2EA]"
+            className="font-semibold uppercase tracking-wide text-[#D7E2EA]"
             style={{ fontSize: 'clamp(1.1rem, 2.4vw, 1.6rem)' }}
           />
         </FadeIn>
