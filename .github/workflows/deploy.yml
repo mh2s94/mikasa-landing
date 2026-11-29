@@ -90,10 +90,12 @@ jobs:
         run: |
           TS=$(date -u +%Y%m%d%H%M%S)
           ./retry ./rsh "$DEPLOY_USER@$DEPLOY_HOST" \
-            "mkdir -p ~/mikasa-landing-backup && cp -f '$DOCROOT/index.html' ~/mikasa-landing-backup/index.html.$TS && echo backup: ~/mikasa-landing-backup/index.html.$TS"
+            "mkdir -p ~/mikasa-landing-backup && cp -f '$DOCROOT/index.html' ~/mikasa-landing-backup/index.html.$TS && { [ -f '$DOCROOT/.htaccess' ] && cp -f '$DOCROOT/.htaccess' ~/mikasa-landing-backup/.htaccess.$TS || true; } && echo backup: ~/mikasa-landing-backup/*.$TS"
       - name: Unggah scoped (index.html + assets/ + media/)
         run: |
           T="$DEPLOY_USER@$DEPLOY_HOST"
+          # Simpan .htaccess lama di server (dotfile, tidak pernah dilayani) sebagai cadangan rollback.
+          ./retry ./rsh "$T" "cp -f '$DOCROOT/.htaccess' '$DOCROOT/.htaccess.prev' 2>/dev/null || true"
           ./retry rsync -rltz --chmod=D755,F644 -e "$PWD/rsh" dist/index.html "$T:$DOCROOT/index.html"
           ./retry rsync -rltz --chmod=F644 -e "$PWD/rsh" dist/.htaccess "$T:$DOCROOT/.htaccess"
           ./retry ./rsh "$T" "mkdir -p '$DOCROOT/assets' '$DOCROOT/media'"
@@ -117,3 +119,9 @@ jobs:
             echo "belum terlihat (percobaan $i/12)"
           done
           echo "::error::$SITE_URL belum menampilkan halaman baru"; exit 1
+      - name: Kembalikan .htaccess lama bila gagal
+        if: failure()
+        run: |
+          T="$DEPLOY_USER@$DEPLOY_HOST"
+          ./retry ./rsh "$T" "if [ -f '$DOCROOT/.htaccess.prev' ]; then mv -f '$DOCROOT/.htaccess.prev' '$DOCROOT/.htaccess'; echo 'htaccess lama dikembalikan'; else echo 'tidak ada cadangan htaccess'; fi" || true
+          echo "status $SITE_URL: $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL" || echo gagal)"

@@ -2,6 +2,9 @@
 # Semua header DIKUNCI ke host mikasa.me supaya subdomain
 # (monitor./music./admin.mikasa.me) tidak tersentuh sama sekali.
 
+# Matikan directory listing (jangan tampilkan "Index of /...").
+Options -Indexes
+
 <IfModule mod_setenvif.c>
   SetEnvIf Host "^(www\.)?mikasa\.me$" MIKASA_LANDING
 </IfModule>
