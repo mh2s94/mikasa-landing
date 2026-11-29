@@ -45,7 +45,8 @@ export default function Hero() {
             className="max-w-[160px] font-light uppercase leading-snug tracking-wide text-[#D7E2EA] sm:max-w-[220px] md:max-w-[260px]"
             style={{ fontSize: 'clamp(0.75rem, 1.4vw, 1.5rem)' }}
           >
-            a 3d creator driven by crafting striking and unforgettable projects
+            a network engineer &amp; music publisher building mikasa wireless and
+            underground magazine
           </p>
         </FadeIn>
         <FadeIn y={20} delay={0.5} className="relative z-20">
