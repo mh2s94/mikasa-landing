@@ -1,52 +1,21 @@
+import AboutMotifs from './AboutMotifs'
 import AnimatedText from './AnimatedText'
 import ContactButton from './ContactButton'
 import FadeIn from './FadeIn'
-import Magnet from './Magnet'
-
-const ABOUT_TEXT =
-  'Halo, saya Mauliyadi Hamsa. Saya mengelola Mikasa Wireless, jaringan Wi-Fi yang dibangun dari perangkat Ruijie dengan dua jalur internet Starlink — saya sendiri yang menangani pemasangan, pemantauan, dan perbaikannya. Di sisi lain, saya Founder & Editor-in-Chief UNDERGROUND, majalah independen yang fokus pada musik extreme.'
-
-type Floating = {
-  src: string
-  alt: string
-  delay: number
-  x: number
-  position: string
-  width: string
-}
-
-const FLOATING: Floating[] = [
-  { src: '/media/about/moon.webp', alt: 'Moon icon', delay: 0.1, x: -80, position: 'left-[1%] top-[4%] sm:left-[2%] md:left-[4%]', width: 'w-[120px] sm:w-[160px] md:w-[210px]' },
-  { src: '/media/about/p59.webp', alt: 'Abstract 3D shape', delay: 0.25, x: -80, position: 'bottom-[8%] left-[3%] sm:left-[6%] md:left-[10%]', width: 'w-[100px] sm:w-[140px] md:w-[180px]' },
-  { src: '/media/about/lego.webp', alt: 'Lego brick icon', delay: 0.15, x: 80, position: 'right-[1%] top-[4%] sm:right-[2%] md:right-[4%]', width: 'w-[120px] sm:w-[160px] md:w-[210px]' },
-  { src: '/media/about/group.webp', alt: 'Group of 3D shapes', delay: 0.3, x: 80, position: 'bottom-[8%] right-[3%] sm:right-[6%] md:right-[10%]', width: 'w-[130px] sm:w-[170px] md:w-[220px]' },
-]
+import SocialLinks from './SocialLinks'
+import { aboutAttribution, aboutParagraphs, aboutPoints } from '../data/about'
 
 export default function About() {
+  const [lead, ...rest] = aboutParagraphs
+
   return (
     <section
       id="about"
-      className="relative min-h-screen px-5 py-20 sm:px-8 md:px-10 md:py-32"
+      className="relative overflow-hidden px-5 py-20 sm:px-8 md:px-10 md:py-32"
     >
-      {FLOATING.map((item) => (
-        <FadeIn
-          key={item.src}
-          delay={item.delay}
-          x={item.x}
-          y={0}
-          className={`absolute ${item.position}`}
-        >
-          <Magnet padding={150} strength={3}>
-            <img
-              src={item.src}
-              alt={item.alt}
-              className={`h-auto select-none ${item.width}`}
-            />
-          </Magnet>
-        </FadeIn>
-      ))}
+      <AboutMotifs />
 
-      <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
+      <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center text-center">
         <FadeIn delay={0} y={40} className="mb-10 sm:mb-14 md:mb-16">
           <h2
             className="hero-heading font-black uppercase leading-none tracking-tight"
@@ -56,15 +25,60 @@ export default function About() {
           </h2>
         </FadeIn>
 
-        <FadeIn delay={0.1} y={40} className="mb-16 max-w-[560px] sm:mb-20 md:mb-24">
+        <FadeIn delay={0.1} y={40} className="max-w-[620px]">
           <AnimatedText
-            text={ABOUT_TEXT}
-            className="font-medium leading-relaxed text-[#D7E2EA]"
-            style={{ fontSize: 'clamp(1rem, 2vw, 1.35rem)' }}
+            text={lead}
+            className="hero-heading font-semibold uppercase tracking-wide text-[#D7E2EA]"
+            style={{ fontSize: 'clamp(1.1rem, 2.4vw, 1.6rem)' }}
           />
         </FadeIn>
 
-        <FadeIn delay={0.2} y={40}>
+        <div className="mt-8 flex max-w-[640px] flex-col gap-5">
+          {rest.map((paragraph, i) => (
+            <FadeIn key={i} delay={0.1 + i * 0.08} y={30}>
+              <p
+                className="font-light leading-relaxed text-[#D7E2EA]/85"
+                style={{ fontSize: 'clamp(0.95rem, 1.8vw, 1.2rem)' }}
+              >
+                {paragraph}
+              </p>
+            </FadeIn>
+          ))}
+        </div>
+
+        <FadeIn delay={0.2} y={30} className="mt-8">
+          <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#D7E2EA]/55 sm:text-sm">
+            {aboutAttribution}
+          </p>
+        </FadeIn>
+
+        <div className="mt-14 grid w-full max-w-4xl grid-cols-1 gap-4 text-left sm:grid-cols-3 sm:gap-5 md:mt-16">
+          {aboutPoints.map((point, i) => (
+            <FadeIn key={point.title} delay={0.1 + i * 0.1} y={30}>
+              <div className="h-full rounded-2xl border border-[#D7E2EA]/15 bg-[#D7E2EA]/[0.03] p-5">
+                <span
+                  className="mb-3 block h-[3px] w-8 rounded-full"
+                  style={{ backgroundColor: i % 2 === 0 ? '#22D3EE' : '#F59E0B' }}
+                />
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-[#D7E2EA]">
+                  {point.title}
+                </h3>
+                <p className="mt-2 text-sm font-light leading-relaxed text-[#D7E2EA]/70">
+                  {point.body}
+                </p>
+              </div>
+            </FadeIn>
+          ))}
+        </div>
+
+        <FadeIn delay={0.1} y={30} className="mt-16 w-full md:mt-20">
+          <h3 className="mb-6 text-xs font-medium uppercase tracking-[0.3em] text-[#D7E2EA]/55 sm:text-sm">
+            Terhubung
+          </h3>
+          <SocialLinks />
+        </FadeIn>
+
+        <FadeIn delay={0.2} y={40} className="mt-16 md:mt-20">
           <ContactButton href="#contact" />
         </FadeIn>
       </div>
