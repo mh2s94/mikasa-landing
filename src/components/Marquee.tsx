@@ -1,67 +1,60 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { useRef, type CSSProperties } from 'react'
-import {
-  marqueeRow1,
-  marqueeRow2,
-} from './data/marquee'
+import { useRef } from 'react'
+import { marqueeRow1, marqueeRow2 } from '../data/marquee'
 
-type MarqueeProps = {
-  children: string[]
-  direction?: 'left' | 'right'
-  className?: string
-  style?: CSSProperties
+type MarqueeRowProps = {
+  items: string[]
+  /** 'right' bergeser ke kanan saat scroll turun, 'left' sebaliknya. */
+  direction: 'left' | 'right'
 }
 
-const MARQUEE_GAP = 12 // px
+/** Lebar satu set tile (420px + gap 12px) — dipakai untuk rentang geser yang aman. */
+const TILE_WIDTH = 420
+const TILE_GAP = 12
 
-function MarqueeRow({ children, direction = 'left', ...props }: MarqueeProps) {
+function MarqueeRow({ items, direction }: MarqueeRowProps) {
   const rowRef = useRef<HTMLDivElement>(null)
 
-  const offset = useTransform(useScroll({
+  const { scrollYProgress } = useScroll({
     target: rowRef,
-    offset: ['start 0.8', 'end 0.2'], // Scroll range to trigger animation
-  }), ([latest, prev]) => {
-    const scrollRange = prev - latest
-    const offsetAmount = scrollRange * 0.3 // Adjust multiplier for speed
-
-    if (direction === 'left') {
-      return `translateX(-${offsetAmount}px)`
-    } else {
-      return `translateX(${offsetAmount}px)`
-    }
+    offset: ['start end', 'end start'],
   })
 
+  // Baris di-triple; geser maksimum 1 lebar set agar tidak pernah muncul celah.
+  const travel = items.length * (TILE_WIDTH + TILE_GAP)
+  const x = useTransform(
+    scrollYProgress,
+    [0, 1],
+    direction === 'right' ? [-travel, 0] : [0, -travel],
+  )
+
   return (
-    <div
-      ref={rowRef}
-      {...props}
-      className={`flex items-center gap-${MARQUEE_GAP} will-change-transform ${props.className}`}
-      style={{ ...props.style, transform: offset as any }}
-    >
-      {[...children, ...children, ...children].map((src, i) => (
-        <motion.img
-          key={i}
-          src={src}
-          alt={`Marquee item ${i}`}
-          loading="lazy"
-          className="h-auto w-[420px] rounded-2xl object-cover"
-          style={{ aspectRatio: '420 / 270' }}
-        />
-      ))}
+    <div ref={rowRef} className="overflow-hidden">
+      <motion.div
+        className="flex w-max items-center gap-3 will-change-transform"
+        style={{ x }}
+      >
+        {[...items, ...items, ...items].map((src, i) => (
+          <img
+            key={i}
+            src={src}
+            alt=""
+            loading="lazy"
+            draggable={false}
+            className="h-[270px] w-[420px] shrink-0 select-none rounded-2xl object-cover"
+          />
+        ))}
+      </motion.div>
     </div>
   )
 }
 
 export default function Marquee() {
   return (
-    <section className="bg-[#0C0C0C] py-24 sm:py-32 md:py-40">
-      <div className="container mx-auto flex flex-col items-center gap-3 px-5 sm:px-8 md:px-10">
-        <MarqueeRow direction="right" className="[&>img]:h-[270px]">
-          {marqueeRow1}
-        </MarqueeRow>
-        <MarqueeRow direction="left" className="[&>img]:h-[270px]">
-          {marqueeRow2}
-        </MarqueeRow>
+    <section className="overflow-hidden bg-[#0C0C0C] pt-24 pb-10 sm:pt-32 md:pt-40">
+      <div className="flex flex-col gap-3">
+        <MarqueeRow items={marqueeRow1} direction="right" />
+        <MarqueeRow items={marqueeRow2} direction="left" />
       </div>
     </section>
   )
