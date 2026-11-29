@@ -1,7 +1,22 @@
+import { useEffect, useState } from 'react'
 import type { ShowcaseSite } from '../data/showcase'
 import { showcaseSites } from '../data/showcase'
 import FadeIn from './FadeIn'
 import LiveProjectButton from './LiveProjectButton'
+
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false)
+
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReduced(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+
+  return reduced
+}
 
 function SiteCard({ site, index }: { site: ShowcaseSite; index: number }) {
   return (
@@ -39,6 +54,10 @@ function SiteCard({ site, index }: { site: ShowcaseSite; index: number }) {
 }
 
 export default function Showcase() {
+  const reducedMotion = usePrefersReducedMotion()
+  const alt =
+    'Motion graphic Mauliyadi Hamsa — jaringan dan musik'
+
   return (
     <section
       id="showcase"
@@ -52,13 +71,40 @@ export default function Showcase() {
       </h2>
       <FadeIn y={30}>
         <p
-          className="mx-auto mb-16 mt-6 max-w-[560px] text-center font-light leading-relaxed text-[#D7E2EA] sm:mb-20 md:mb-24"
+          className="mx-auto mb-12 mt-6 max-w-[560px] text-center font-light leading-relaxed text-[#D7E2EA] sm:mb-16 md:mb-20"
           style={{ fontSize: 'clamp(0.95rem, 1.8vw, 1.25rem)' }}
         >
-          Kanal yang saya kelola: pemantauan jaringan, majalah musik, dan panel
-          internal.
+          Motion graphic eksklusif dan kanal yang saya kelola: pemantauan
+          jaringan, majalah musik, dan panel internal.
         </p>
       </FadeIn>
+
+      <FadeIn y={40}>
+        <div className="mx-auto mb-16 max-w-5xl overflow-hidden rounded-[30px] border-2 border-[#D7E2EA] bg-[#0C0C0C] sm:mb-20 sm:rounded-[40px] md:mb-24">
+          {reducedMotion ? (
+            <img
+              src="/media/showcase/showcase-poster.webp"
+              alt={alt}
+              className="aspect-video w-full object-cover"
+            />
+          ) : (
+            <video
+              className="aspect-video w-full object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster="/media/showcase/showcase-poster.webp"
+              aria-label={alt}
+            >
+              <source src="/media/showcase/showcase.webm" type="video/webm" />
+              <source src="/media/showcase/showcase.mp4" type="video/mp4" />
+            </video>
+          )}
+        </div>
+      </FadeIn>
+
       <div className="mx-auto grid max-w-5xl gap-6 sm:gap-8 md:grid-cols-3">
         {showcaseSites.map((site, index) => (
           <SiteCard key={site.number} site={site} index={index} />
