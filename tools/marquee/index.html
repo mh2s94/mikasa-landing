@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mikasa — Marquee clips</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #0c0c0c;
+      }
+      #c {
+        display: block;
+        width: 840px;
+        height: 540px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c" width="840" height="540"></canvas>
+    <script>
+      // 12 klip motion graphic untuk marquee landing:
+      // 6 bertema jaringan (cyan) + 6 bertema musik (amber).
+      // Semua animasi memakai fase 2*PI*(t/DUR)*k agar loop mulus pada t=DUR.
+      const W = 840
+      const H = 540
+      const DUR = 2000
+      const FPS = 24
+
+      const BG = '#0C0C0C'
+      const TEXT = '#D7E2EA'
+      const CYAN = '#22D3EE'
+      const AMBER = '#F59E0B'
+
+      const ctx = document.getElementById('c').getContext('2d')
+      const TAU = Math.PI * 2
+
+      // --- util ---------------------------------------------------------------
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+      const lerp = (a, b, t) => a + (b - a) * t
+      const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1)
+      function mulberry32(a) {
+        return function () {
+          a |= 0
+          a = (a + 0x6d2b79f5) | 0
+          let t = Math.imul(a ^ (a >>> 15), 1 | a)
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+        }
+      }
+      const rnd = mulberry32(20261129)
+
+      function roundRect(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2)
+        ctx.beginPath()
+        ctx.moveTo(x + rr, y)
+        ctx.arcTo(x + w, y, x + w, y + h, rr)
+        ctx.arcTo(x + w, y + h, x, y + h, rr)
+        ctx.arcTo(x, y + h, x, y, rr)
+        ctx.arcTo(x, y, x + w, y, rr)
+        ctx.closePath()
+      }
+
+      // --- background ---------------------------------------------------------
+      function base(t) {
+        ctx.fillStyle = BG
+        ctx.fillRect(0, 0, W, H)
+
+        ctx.save()
+        ctx.globalAlpha = 0.5
+        ctx.strokeStyle = 'rgba(215,226,234,0.045)'
+        ctx.lineWidth = 1
+        const g = 60
+        const off = ((t / 1000) * 10) % g
+        for (let x = -off; x <= W; x += g) {
+          ctx.beginPath()
+          ctx.moveTo(x, 0)
+          ctx.lineTo(x, H)
+          ctx.stroke()
+        }
+        for (let y = -off; y <= H; y += g) {
+          ctx.beginPath()
+          ctx.moveTo(0, y)
+          ctx.lineTo(W, y)
+          ctx.stroke()
+        }
+        ctx.restore()
+
+        const vg = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 560)
+        vg.addColorStop(0, 'rgba(0,0,0,0)')
+        vg.addColorStop(1, 'rgba(0,0,0,0.5)')
+        ctx.fillStyle = vg
+        ctx.fillRect(0, 0, W, H)
+      }
+
+      // ======================================================================
+      // JARINGAN (cyan)
+      // ======================================================================
+
+      const MESH_NODES = Array.from({ length: 40 }, () => ({
+        x: rnd() * W,
+        y: rnd() * H,
+        ph: rnd() * TAU,
+        k: 1 + Math.floor(rnd() * 2),
+        amp: 14 + rnd() * 34,
+      }))
+      const MESH_LINKS = (() => {
+        const out = []
+        for (let i = 0; i < MESH_NODES.length; i++) {
+          for (let j = i + 1; j < MESH_NODES.length; j++) {
+            const dx = MESH_NODES[i].x - MESH_NODES[j].x
+            const dy = MESH_NODES[i].y - MESH_NODES[j].y
+            if (Math.hypot(dx, dy) < 170) out.push([i, j])
+          }
+        }
+        return out
+      })()
+      const MESH_PACKETS = Array.from({ length: 14 }, () => ({
+        a: Math.floor(rnd() * MESH_NODES.length),
+        b: Math.floor(rnd() * MESH_NODES.length),
+        off: rnd(),
+        k: 1 + Math.floor(rnd() * 2),
+      }))
+
+      function clipMesh(t) {
+        const p = t / DUR
+        const pos = MESH_NODES.map((n) => ({
+          x: n.x + Math.sin(TAU * p * n.k + n.ph) * n.amp,
+          y: n.y + Math.cos(TAU * p * n.k * 0.75 + n.ph) * n.amp * 0.7,
+        }))
+        ctx.lineWidth = 1
+        for (const [i, j] of MESH_LINKS) {
+          const d = Math.hypot(pos[i].x - pos[j].x, pos[i].y - pos[j].y)
+          ctx.globalAlpha = (1 - d / 170) * 0.5
+          ctx.strokeStyle = CYAN
+          ctx.beginPath()
+          ctx.moveTo(pos[i].x, pos[i].y)
+          ctx.lineTo(pos[j].x, pos[j].y)
+          ctx.stroke()
+        }
+        for (let i = 0; i < pos.length; i++) {
+          const pulse = 0.5 + 0.5 * Math.sin(TAU * p + i)
+          ctx.globalAlpha = 0.4 + 0.5 * pulse
+          ctx.fillStyle = CYAN
+          ctx.beginPath()
+          ctx.arc(pos[i].x, pos[i].y, 2.2, 0, TAU)
+          ctx.fill()
+        }
+        ctx.shadowColor = CYAN
+        ctx.shadowBlur = 14
+        for (const pk of MESH_PACKETS) {
+          const pr = (pk.off + p * pk.k) % 1
+          const x = lerp(pos[pk.a].x, pos[pk.b].x, pr)
+          const y = lerp(pos[pk.a].y, pos[pk.b].y, pr)
+          ctx.globalAlpha = 0.9
+          ctx.fillStyle = '#EAFBFF'
+          ctx.beginPath()
+          ctx.arc(x, y, 3, 0, TAU)
+          ctx.fill()
+        }
+        ctx.shadowBlur = 0
+        ctx.globalAlpha = 1
+      }
+
+      function clipRipples(t) {
+        const p = t / DUR
+        const cx = W * 0.5
+        const cy = H * 0.54
+        ctx.lineWidth = 4
+        ctx.strokeStyle = CYAN
+        for (let k = 1; k <= 4; k++) {
+          const a = 0.5 + 0.5 * Math.sin(TAU * p * 2 - k * 0.12)
+          ctx.globalAlpha = 0.12 + 0.5 * a
+          ctx.beginPath()
+          ctx.arc(cx, cy, 40 + k * 46, Math.PI * 1.15, Math.PI * 1.85)
+          ctx.stroke()
+        }
+        for (let i = 0; i < 6; i++) {
+          const pr = (p + i / 6) % 1
+          ctx.globalAlpha = (1 - pr) * 0.5
+          ctx.strokeStyle = CYAN
+          ctx.lineWidth = 2
+          ctx.beginPath()
+          ctx.arc(cx, cy, pr * 300, 0, TAU)
+          ctx.stroke()
+        }
+        ctx.globalAlpha = 1
+        ctx.fillStyle = CYAN
+        ctx.beginPath()
+        ctx.arc(cx, cy, 7, 0, TAU)
+        ctx.fill()
+      }
+
+      const ROUTE = [
+        [80, 420],
+        [240, 180],
+        [420, 360],
+        [600, 160],
+        [780, 380],
+      ]
+      function clipRoute(t) {
+        const p = t / DUR
+        ctx.strokeStyle = 'rgba(34,211,238,0.35)'
+        ctx.lineWidth = 3
+        ctx.beginPath()
+        ctx.moveTo(ROUTE[0][0], ROUTE[0][1])
+        for (let i = 1; i < ROUTE.length; i++) ctx.lineTo(ROUTE[i][0], ROUTE[i][1])
+        ctx.stroke()
+        for (let i = 0; i < ROUTE.length; i++) {
+          const a = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(TAU * p - i * 0.5))
+          ctx.globalAlpha = a
+          ctx.fillStyle = CYAN
+          ctx.beginPath()
+          ctx.arc(ROUTE[i][0], ROUTE[i][1], 6, 0, TAU)
+          ctx.fill()
+        }
+        ctx.shadowColor = CYAN
+        ctx.shadowBlur = 12
+        ctx.fillStyle = '#EAFBFF'
+        for (let k = 0; k < 3; k++) {
+          const pr = (p + k / 3) % 1
+          const st = pr * (ROUTE.length - 1)
+          const si = Math.min(Math.floor(st), ROUTE.length - 2)
+          const f = st - si
+          const x = lerp(ROUTE[si][0], ROUTE[si + 1][0], f)
+          const y = lerp(ROUTE[si][1], ROUTE[si + 1][1], f)
+          ctx.globalAlpha = 0.9
+          ctx.beginPath()
+          ctx.arc(x, y, 4, 0, TAU)
+          ctx.fill()
+        }
+        ctx.shadowBlur = 0
+        ctx.globalAlpha = 1
+      }
+
+      function clipRack(t) {
+        const p = t / DUR
+        const cols = 3
+        const rows = 7
+        const cw = 150
+        const ch = 42
+        const gapx = 56
+        const gapy = 14
+        const totalW = cols * cw + (cols - 1) * gapx
+        const totalH = rows * ch + (rows - 1) * gapy
+        const x0 = (W - totalW) / 2
+        const y0 = (H - totalH) / 2
+        for (let c = 0; c < cols; c++) {
+          for (let r = 0; r < rows; r++) {
+            const x = x0 + c * (cw + gapx)
+            const y = y0 + r * (ch + gapy)
+            ctx.fillStyle = 'rgba(215,226,234,0.05)'
+            roundRect(x, y, cw, ch, 8)
+            ctx.fill()
+            ctx.strokeStyle = 'rgba(215,226,234,0.12)'
+            ctx.lineWidth = 1
+            roundRect(x, y, cw, ch, 8)
+            ctx.stroke()
+            const idx = c * rows + r
+            const a = 0.5 + 0.5 * Math.sin(TAU * p - idx * 0.5)
+            ctx.globalAlpha = 0.3 + 0.7 * a
+            ctx.fillStyle = CYAN
+            ctx.beginPath()
+            ctx.arc(x + 18, y + ch / 2, 4, 0, TAU)
+            ctx.fill()
+            ctx.globalAlpha = 0.25 + 0.5 * a
+            ctx.fillStyle = 'rgba(34,211,238,0.6)'
+            ctx.fillRect(x + 34, y + ch / 2 - 3, (cw - 56) * a, 6)
+          }
+        }
+        ctx.globalAlpha = 1
+      }
+
+      const GLYPHS = '0123456789ABCDEF'
+      const COLS = 24
+      const STREAM = Array.from({ length: COLS }, (_, i) => ({
+        x: (i + 0.5) * (W / COLS),
+        k: 1 + (i % 3),
+        len: 6 + ((i * 7) % 10),
+        off: (i * 13) % 17,
+      }))
+      function clipDataStream(t) {
+        const p = t / DUR
+        const rowH = 26
+        ctx.font = '500 20px ui-monospace, monospace'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        const gshift = Math.floor(p * GLYPHS.length * 2)
+        for (let i = 0; i < COLS; i++) {
+          const s = STREAM[i]
+          const shift = (p * s.k + s.off / 17) % 1
+          const baseY = shift * (H + rowH * 12) - rowH * 12
+          for (let k = 0; k < s.len; k++) {
+            const y = baseY + k * rowH
+            if (y < -rowH || y > H + rowH) continue
+            const ch = GLYPHS[(i * 7 + k * 3 + gshift) % GLYPHS.length]
+            ctx.globalAlpha = (k === 0 ? 1 : 0.7 * (1 - k / s.len)) * 0.85
+            ctx.fillStyle = k === 0 ? '#EAFBFF' : CYAN
+            ctx.fillText(ch, s.x, y)
+          }
+        }
+        ctx.globalAlpha = 1
+      }
+
+      const RADAR_DOTS = Array.from({ length: 26 }, () => {
+        const a = rnd() * TAU
+        const r = 40 + rnd() * 190
+        return { a, r }
+      })
+      function clipRadar(t) {
+        const p = t / DUR
+        const cx = W / 2
+        const cy = H / 2
+        ctx.strokeStyle = 'rgba(34,211,238,0.18)'
+        ctx.lineWidth = 1
+        for (let k = 1; k <= 4; k++) {
+          ctx.beginPath()
+          ctx.arc(cx, cy, k * 50, 0, TAU)
+          ctx.stroke()
+        }
+        ctx.beginPath()
+        ctx.moveTo(cx - 210, cy)
+        ctx.lineTo(cx + 210, cy)
+        ctx.moveTo(cx, cy - 210)
+        ctx.lineTo(cx, cy + 210)
+        ctx.stroke()
+        const ang = -Math.PI / 2 + p * TAU
+        ctx.strokeStyle = CYAN
+        ctx.lineWidth = 3
+        for (let i = 0; i < 40; i++) {
+          const aa = ang - i * 0.02
+          ctx.globalAlpha = (1 - i / 40) * 0.5
+          ctx.beginPath()
+          ctx.moveTo(cx, cy)
+          ctx.lineTo(cx + Math.cos(aa) * 210, cy + Math.sin(aa) * 210)
+          ctx.stroke()
+        }
+        for (const d of RADAR_DOTS) {
+          const x = cx + Math.cos(d.a) * d.r
+          const y = cy + Math.sin(d.a) * d.r
+          const da = ((ang - d.a) % TAU + TAU) % TAU
+          const a = Math.max(0, 1 - da / 1.2)
+          ctx.globalAlpha = 0.15 + 0.85 * a
+          ctx.fillStyle = CYAN
+          ctx.beginPath()
+          ctx.arc(x, y, 2.6, 0, TAU)
+          ctx.fill()
+        }
+        ctx.globalAlpha = 1
+      }
+
+      // ======================================================================
+      // MUSIK (amber)
+      // ======================================================================
+
+      function clipEqualizer(t) {
+        const p = t / DUR
+        const n = 34
+        const gap = (W - 120) / n
+        const baseY = H - 70
+        for (let i = 0; i < n; i++) {
+          const x = 60 + i * gap
+          const h =
+            40 +
+            (0.5 + 0.5 * Math.sin(TAU * p + i * 0.5)) * 170 +
+            (0.5 + 0.5 * Math.sin(TAU * p * 2 + i * 0.23)) * 110
+          const g = ctx.createLinearGradient(0, baseY - h, 0, baseY)
+          g.addColorStop(0, AMBER)
+          g.addColorStop(1, 'rgba(245,158,11,0.12)')
+          ctx.globalAlpha = 0.92
+          ctx.fillStyle = g
+          roundRect(x, baseY - h, gap - 6, h, 4)
+          ctx.fill()
+        }
+        ctx.globalAlpha = 1
+      }
+
+      function clipWaveform(t) {
+        const p = t / DUR
+        ctx.strokeStyle = AMBER
+        ctx.lineWidth = 4
+        ctx.shadowColor = AMBER
+        ctx.shadowBlur = 16
+        ctx.beginPath()
+        for (let x = 0; x <= W; x += 4) {
+          const k = x / W
+          const env = Math.sin(Math.PI * k)
+          const y =
+            H / 2 +
+            Math.sin(k * 24 + TAU * p * 2) * 60 * env +
+            Math.sin(k * 9 - TAU * p) * 26 * env
+          if (x === 0) ctx.moveTo(x, y)
+          else ctx.lineTo(x, y)
+        }
+        ctx.stroke()
+        ctx.shadowBlur = 0
+        ctx.globalAlpha = 0.2
+        ctx.strokeStyle = TEXT
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.moveTo(0, H / 2)
+        ctx.lineTo(W, H / 2)
+        ctx.stroke()
+        ctx.globalAlpha = 1
+      }
+
+      function clipSpectrum(t) {
+        const p = t / DUR
+        const n = 48
+        const gap = W / n
+        for (let i = 0; i < n; i++) {
+          const x = i * gap
+          const a =
+            Math.abs(Math.sin(TAU * p + i * 0.4)) * 0.6 +
+            Math.abs(Math.sin(TAU * p * 2 + i * 0.17)) * 0.4
+          const h = 20 + a * (H * 0.38)
+          const g = ctx.createLinearGradient(0, H / 2 - h, 0, H / 2 + h)
+          g.addColorStop(0, 'rgba(245,158,11,0.15)')
+          g.addColorStop(0.5, AMBER)
+          g.addColorStop(1, 'rgba(245,158,11,0.15)')
+          ctx.globalAlpha = 0.9
+          ctx.fillStyle = g
+          ctx.fillRect(x + 2, H / 2 - h, gap - 4, h * 2)
+        }
+        ctx.globalAlpha = 1
+      }
+
+      function clipVinyl(t) {
+        const p = t / DUR
+        const cx = W / 2
+        const cy = H / 2
+        const R = 180
+        ctx.save()
+        ctx.translate(cx, cy)
+        ctx.rotate(TAU * p)
+        for (let k = 1; k <= 8; k++) {
+          ctx.globalAlpha = 0.12
+          ctx.strokeStyle = TEXT
+          ctx.lineWidth = 1
+          ctx.beginPath()
+          ctx.arc(0, 0, (R * k) / 8, 0, TAU)
+          ctx.stroke()
+        }
+        ctx.restore()
+        for (let k = 1; k <= 3; k++) {
+          const a = 0.5 + 0.5 * Math.sin(TAU * p * 2 - k * 0.5)
+          ctx.globalAlpha = 0.12 + 0.5 * a
+          ctx.strokeStyle = AMBER
+          ctx.lineWidth = 3
+          ctx.beginPath()
+          ctx.arc(cx, cy, R + 16 + k * 18, -Math.PI * 0.35, Math.PI * 0.35)
+          ctx.stroke()
+        }
+        ctx.globalAlpha = 1
+        ctx.fillStyle = AMBER
+        ctx.beginPath()
+        ctx.arc(cx, cy, 54, 0, TAU)
+        ctx.fill()
+        ctx.fillStyle = BG
+        ctx.beginPath()
+        ctx.arc(cx, cy, 10, 0, TAU)
+        ctx.fill()
+      }
+
+      const NOTE_GLYPHS = ['\u266A', '\u266B', '\u266C', '\u2669']
+      const NOTES = Array.from({ length: 16 }, (_, i) => ({
+        x: (i * 53 + 30) % W,
+        off: rnd(),
+        k: 1 + (i % 2),
+        g: NOTE_GLYPHS[i % 4],
+        size: 22 + (i % 3) * 10,
+      }))
+      function clipNotes(t) {
+        const p = t / DUR
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        for (const n of NOTES) {
+          const pr = (n.off + p * n.k) % 1
+          const y = H + 30 - pr * (H + 60)
+          ctx.globalAlpha = 0.25 + 0.6 * (1 - Math.abs(pr - 0.5) * 2)
+          ctx.fillStyle = AMBER
+          ctx.font = `700 ${n.size}px Kanit, sans-serif`
+          ctx.fillText(n.g, n.x, y)
+        }
+        ctx.globalAlpha = 1
+        const keys = 18
+        const kw = W / keys
+        const active = Math.floor(p * keys * 2) % keys
+        for (let i = 0; i < keys; i++) {
+          ctx.fillStyle = i === active ? AMBER : 'rgba(215,226,234,0.06)'
+          ctx.fillRect(i * kw + 1, H - 40, kw - 2, 40)
+        }
+      }
+
+      function clipPulse(t) {
+        const p = t / DUR
+        const cx = W / 2
+        const cy = H / 2
+        for (let i = 0; i < 6; i++) {
+          const pr = (p + i / 6) % 1
+          ctx.globalAlpha = (1 - pr) * 0.6
+          ctx.strokeStyle = AMBER
+          ctx.lineWidth = 3
+          ctx.beginPath()
+          ctx.arc(cx, cy, pr * 260, 0, TAU)
+          ctx.stroke()
+        }
+        const pulse = 0.6 + 0.4 * Math.sin(TAU * p * 2)
+        const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 60 * pulse)
+        rg.addColorStop(0, '#ffffff')
+        rg.addColorStop(0.4, AMBER)
+        rg.addColorStop(1, 'rgba(245,158,11,0)')
+        ctx.globalAlpha = 1
+        ctx.fillStyle = rg
+        ctx.beginPath()
+        ctx.arc(cx, cy, 60 * pulse, 0, TAU)
+        ctx.fill()
+      }
+
+      const CLIPS = [
+        clipMesh,
+        clipRipples,
+        clipRoute,
+        clipRack,
+        clipDataStream,
+        clipRadar,
+        clipEqualizer,
+        clipWaveform,
+        clipSpectrum,
+        clipVinyl,
+        clipNotes,
+        clipPulse,
+      ]
+
+      let current = 0
+      function draw(t) {
+        base(t)
+        CLIPS[current](t)
+      }
+
+      // --- kontrol deterministik ---------------------------------------------
+      let preview = false
+      let start = 0
+      function loop(now) {
+        if (preview) {
+          const t = (now - start) % DUR
+          draw(t)
+          requestAnimationFrame(loop)
+        }
+      }
+
+      window.MOTION = {
+        width: W,
+        height: H,
+        duration: DUR,
+        fps: FPS,
+        clips: CLIPS.length,
+      }
+      window.setClip = (i) => {
+        current = i
+      }
+      window.seek = (t) => draw(t)
+
+      window.__ready = false
+      const go = () => {
+        draw(0)
+        window.__ready = true
+      }
+      if (document.fonts && document.fonts.ready) {
+        Promise.race([
+          document.fonts.ready,
+          new Promise((r) => setTimeout(r, 4000)),
+        ]).then(go)
+      } else {
+        go()
+      }
+    </script>
+  </body>
+</html>
