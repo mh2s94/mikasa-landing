@@ -1,0 +1,26 @@
+name: CI
+# Gerbang build: memastikan setiap PR/push menghasilkan build yang valid
+# (termasuk PR Dependabot). Deploy sendiri tetap manual lewat deploy.yml.
+on:
+  push:
+    branches: [main, revisi-identitas]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Cek hasil build
+        run: |
+          test -f dist/index.html
+          test -f dist/.htaccess
+          test -d dist/assets
+          echo "ukuran dist: $(du -sh dist | cut -f1)"
