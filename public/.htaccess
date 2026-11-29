@@ -1,0 +1,24 @@
+# Header keamanan untuk mikasa.me (landing).
+# Semua header DIKUNCI ke host mikasa.me supaya subdomain
+# (monitor./music./admin.mikasa.me) tidak tersentuh sama sekali.
+
+<IfModule mod_setenvif.c>
+  SetEnvIf Host "^(www\.)?mikasa\.me$" MIKASA_LANDING
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff" env=MIKASA_LANDING
+  Header always set Referrer-Policy "strict-origin-when-cross-origin" env=MIKASA_LANDING
+  Header always set X-Frame-Options "DENY" env=MIKASA_LANDING
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()" env=MIKASA_LANDING
+  # Tanpa includeSubDomains: subdomain tidak dipaksa apa pun.
+  Header always set Strict-Transport-Security "max-age=31536000" env=MIKASA_LANDING
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Redirect HTTP -> HTTPS, hanya untuk host mikasa.me.
+  RewriteCond %{HTTP_HOST} ^(www\.)?mikasa\.me$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>

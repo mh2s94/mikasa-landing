@@ -47,6 +47,7 @@ jobs:
       - name: Cek isi dist
         run: |
           test -f dist/index.html
+          test -f dist/.htaccess
           test -d dist/assets
           test -d dist/media
           echo "ukuran dist: $(du -sh dist | cut -f1)"
@@ -94,6 +95,7 @@ jobs:
         run: |
           T="$DEPLOY_USER@$DEPLOY_HOST"
           ./retry rsync -rltz --chmod=D755,F644 -e "$PWD/rsh" dist/index.html "$T:$DOCROOT/index.html"
+          ./retry rsync -rltz --chmod=F644 -e "$PWD/rsh" dist/.htaccess "$T:$DOCROOT/.htaccess"
           ./retry ./rsh "$T" "mkdir -p '$DOCROOT/assets' '$DOCROOT/media'"
           # --delete HANYA di dalam assets/ dan media/, tidak pernah di root public_html.
           ./retry rsync -rltz --delete --chmod=D755,F644 -e "$PWD/rsh" dist/assets/ "$T:$DOCROOT/assets/"
@@ -108,6 +110,8 @@ jobs:
               for u in https://monitor.mikasa.me https://admin.mikasa.me; do
                 echo "$u -> $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$u" || echo gagal)"
               done
+              echo "header keamanan landing:"
+              curl -sI --max-time 20 "$SITE_URL" | grep -iE 'strict-transport-security|x-content-type-options|referrer-policy|x-frame-options|permissions-policy' || echo "::warning::header keamanan belum terlihat (AllowOverride .htaccess mungkin nonaktif di hosting)"
               exit 0
             fi
             echo "belum terlihat (percobaan $i/12)"
