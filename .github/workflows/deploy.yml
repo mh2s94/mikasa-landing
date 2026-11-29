@@ -1,37 +1,115 @@
-name: Deploy mikasa-landing
-
+name: Deploy mikasa.me (landing)
+# Build di runner GitHub, lalu unggah hasilnya ke docroot mikasa.me dengan cara "scoped":
+# hanya index.html, assets/, dan media/ yang disentuh. Folder subdomain lain
+# (monitor./admin./internal.mikasa.me, cgi-bin, dll) TIDAK pernah dihapus.
+#
+# Dijalankan manual (Actions -> Run workflow) supaya tidak ada deploy tak sengaja.
+#
+# Secret/variabel di Settings -> Secrets and variables -> Actions (JANGAN ditempel di chat/berkas):
+#   secret   DEPLOY_HOST         merapi.hostingmurah.co.id
+#   secret   DEPLOY_USER         mikasa
+#   secret   DEPLOY_SSH_KEY      kunci privat ed25519 khusus deploy
+#   variable DEPLOY_KNOWN_HOSTS  satu baris known_hosts server (kunci ed25519)
+#   variable SITE_URL            https://mikasa.me
+# Opsional:
+#   variable DEPLOY_PUBLIC_HTML  bawaan /home/mikasa/public_html
 on:
-  push:
-    branches: [ main ]
-
+  workflow_dispatch:
+    inputs:
+      konfirmasi:
+        description: "Ketik DEPLOY untuk melanjutkan"
+        required: true
+concurrency:
+  group: deploy-mikasa-landing
+  cancel-in-progress: false
+permissions:
+  contents: read
 jobs:
-  build-and-deploy:
+  deploy:
+    if: inputs.konfirmasi == 'DEPLOY'
     runs-on: ubuntu-latest
+    environment: production
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      DOCROOT: ${{ vars.DEPLOY_PUBLIC_HTML || '/home/mikasa/public_html' }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build project
-        run: npm run build
-        env:
-          CI: true
-
-      - name: Deploy to server
-        uses: easingthemes/ssh-deploy@v5.1.1
-        with:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          ARGS: '-rlgoq -Etz -O StrictHostKeyChecking=no'
-          SOURCE: 'dist/'
-          REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
-          REMOTE_USER: ${{ secrets.REMOTE_USER }}
-          TARGET: '/home/mikasa/mikasa-landing'
-          EXCLUDE: '/.git/, .git/*'
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Cek isi dist
+        run: |
+          test -f dist/index.html
+          test -d dist/assets
+          test -d dist/media
+          echo "ukuran dist: $(du -sh dist | cut -f1)"
+          find dist -maxdepth 1 -mindepth 1 | sort
+      - name: Siapkan SSH dan periksa tujuan
+        run: |
+          for v in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY SITE_URL; do
+            [ -n "${!v}" ] || { echo "::error::$v belum diisi (lihat komentar di atas berkas ini)"; exit 1; }
+          done
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_deploy"
+          chmod 600 "$HOME/.ssh/id_deploy"
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"; SHK=yes
+          else
+            SHK=accept-new
+            echo "::warning::DEPLOY_KNOWN_HOSTS kosong: kunci server diterima pada kontak pertama (accept-new)."
+          fi
+          cat > rsh <<EOS
+          #!/usr/bin/env bash
+          exec ssh -i "$HOME/.ssh/id_deploy" -o IdentitiesOnly=yes -o StrictHostKeyChecking=$SHK -o ConnectTimeout=20 -o ConnectionAttempts=3 -o ServerAliveInterval=15 "\$@"
+          EOS
+          chmod +x rsh
+          # Hosting kadang mereset SSH bila ada koneksi beruntun dari satu IP runner.
+          cat > retry <<'EOS'
+          #!/usr/bin/env bash
+          n=0
+          until "$@"; do
+            n=$((n+1))
+            if [ "$n" -ge 3 ]; then echo "::error::gagal setelah 3 percobaan: $*" >&2; exit 1; fi
+            echo "::warning::percobaan $n gagal, ulangi dalam 5 dtk: $*" >&2
+            sleep 5
+          done
+          EOS
+          chmod +x retry
+          ./retry ./rsh "$DEPLOY_USER@$DEPLOY_HOST" "test -f '$DOCROOT/index.html' && test -d '$DOCROOT/monitor.mikasa.me'" \
+            || { echo "::error::$DOCROOT bukan docroot mikasa.me (index.html / monitor.mikasa.me tidak ada) atau SSH gagal"; exit 1; }
+          echo "  TUJUAN-OK: $DOCROOT"
+      - name: Backup index.html lama di server
+        run: |
+          TS=$(date -u +%Y%m%d%H%M%S)
+          ./retry ./rsh "$DEPLOY_USER@$DEPLOY_HOST" \
+            "mkdir -p ~/mikasa-landing-backup && cp -f '$DOCROOT/index.html' ~/mikasa-landing-backup/index.html.$TS && echo backup: ~/mikasa-landing-backup/index.html.$TS"
+      - name: Unggah scoped (index.html + assets/ + media/)
+        run: |
+          T="$DEPLOY_USER@$DEPLOY_HOST"
+          ./retry rsync -rltz --chmod=D755,F644 -e "$PWD/rsh" dist/index.html "$T:$DOCROOT/index.html"
+          ./retry ./rsh "$T" "mkdir -p '$DOCROOT/assets' '$DOCROOT/media'"
+          # --delete HANYA di dalam assets/ dan media/, tidak pernah di root public_html.
+          ./retry rsync -rltz --delete --chmod=D755,F644 -e "$PWD/rsh" dist/assets/ "$T:$DOCROOT/assets/"
+          ./retry rsync -rltz --delete --chmod=D755,F644 -e "$PWD/rsh" dist/media/  "$T:$DOCROOT/media/"
+      - name: Verifikasi live
+        run: |
+          for i in $(seq 1 12); do
+            sleep 5
+            body=$(curl -fsS --max-time 20 "$SITE_URL" || true)
+            if printf '%s' "$body" | grep -q "Mauliyadi Hamsa"; then
+              echo "OK: $SITE_URL menampilkan halaman baru"
+              for u in https://monitor.mikasa.me https://admin.mikasa.me; do
+                echo "$u -> $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$u" || echo gagal)"
+              done
+              exit 0
+            fi
+            echo "belum terlihat (percobaan $i/12)"
+          done
+          echo "::error::$SITE_URL belum menampilkan halaman baru"; exit 1
