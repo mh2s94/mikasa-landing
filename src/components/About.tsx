@@ -11,7 +11,7 @@ export default function About() {
   return (
     <section
       id="about"
-      className="relative overflow-hidden px-5 py-20 sm:px-8 md:px-10 md:py-32"
+      className="relative min-h-screen overflow-hidden px-5 py-20 sm:px-8 md:px-10 md:py-32"
     >
       <AboutMotifs />
 
