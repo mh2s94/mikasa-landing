@@ -111,7 +111,7 @@ jobs:
                 echo "$u -> $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$u" || echo gagal)"
               done
               echo "header keamanan landing:"
-              curl -sI --max-time 20 "$SITE_URL" | grep -iE 'strict-transport-security|x-content-type-options|referrer-policy|x-frame-options|permissions-policy' || echo "::warning::header keamanan belum terlihat (AllowOverride .htaccess mungkin nonaktif di hosting)"
+              curl -sI --max-time 20 "$SITE_URL" | grep -iE 'content-security-policy|strict-transport-security|x-content-type-options|referrer-policy|x-frame-options|permissions-policy' || echo "::warning::header keamanan belum terlihat (AllowOverride .htaccess mungkin nonaktif di hosting)"
               exit 0
             fi
             echo "belum terlihat (percobaan $i/12)"
