@@ -148,8 +148,12 @@ function build_payload(): array
             }
         }
         foreach ((array) ($summary['uplinks'] ?? []) as $u) {
-            if (is_string($u) && trim($u) !== '') {
-                $uplinks[] = t($u, 24);
+            if (!is_string($u) || trim($u) === '') {
+                continue;
+            }
+            $name = t($u, 24);
+            if (!in_array($name, $uplinks, true)) {
+                $uplinks[] = $name;
             }
             if (count($uplinks) >= 4) {
                 break;
