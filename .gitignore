@@ -5,3 +5,4 @@ dist-ssr
 .DS_Store
 .superpowers/
 *.log
+.preview/
