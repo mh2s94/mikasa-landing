@@ -30,6 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
       - name: Pulihkan status terakhir (untuk mendeteksi transisi)
         uses: actions/cache/restore@v4
         with:
