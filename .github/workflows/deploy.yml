@@ -50,6 +50,7 @@ jobs:
           test -f dist/.htaccess
           test -d dist/assets
           test -d dist/media
+          test -f dist/api/showcase.php
           echo "ukuran dist: $(du -sh dist | cut -f1)"
           find dist -maxdepth 1 -mindepth 1 | sort
       - name: Siapkan SSH dan periksa tujuan
@@ -98,10 +99,12 @@ jobs:
           ./retry ./rsh "$T" "cp -f '$DOCROOT/.htaccess' '$DOCROOT/.htaccess.prev' 2>/dev/null || true"
           ./retry rsync -rltz --chmod=D755,F644 -e "$PWD/rsh" dist/index.html "$T:$DOCROOT/index.html"
           ./retry rsync -rltz --chmod=F644 -e "$PWD/rsh" dist/.htaccess "$T:$DOCROOT/.htaccess"
-          ./retry ./rsh "$T" "mkdir -p '$DOCROOT/assets' '$DOCROOT/media'"
+          ./retry ./rsh "$T" "mkdir -p '$DOCROOT/assets' '$DOCROOT/media' '$DOCROOT/api'"
           # --delete HANYA di dalam assets/ dan media/, tidak pernah di root public_html.
           ./retry rsync -rltz --delete --chmod=D755,F644 -e "$PWD/rsh" dist/assets/ "$T:$DOCROOT/assets/"
           ./retry rsync -rltz --delete --chmod=D755,F644 -e "$PWD/rsh" dist/media/  "$T:$DOCROOT/media/"
+          # api/ tidak dihapus (hanya berkas ini yang diunggah) agar isi lain tetap utuh.
+          ./retry rsync -rltz --chmod=D755,F644 -e "$PWD/rsh" dist/api/showcase.php "$T:$DOCROOT/api/showcase.php"
       - name: Verifikasi live
         run: |
           for i in $(seq 1 12); do
@@ -114,6 +117,14 @@ jobs:
               done
               echo "header keamanan landing:"
               curl -sI --max-time 20 "$SITE_URL" | grep -iE 'content-security-policy|strict-transport-security|x-content-type-options|referrer-policy|x-frame-options|permissions-policy' || echo "::warning::header keamanan belum terlihat (AllowOverride .htaccess mungkin nonaktif di hosting)"
+              echo "cek API live (/api/showcase.php):"
+              apibody=$(curl -sS --max-time 25 "$SITE_URL/api/showcase.php" || true)
+              printf '%s' "$apibody" | head -c 400; echo
+              if printf '%s' "$apibody" | grep -q '"ok":true'; then
+                echo "OK: API showcase mengembalikan data agregat"
+              else
+                echo "::warning::API showcase belum mengembalikan ok:true (PHP mungkin nonaktif / belum siap)"
+              fi
               exit 0
             fi
             echo "belum terlihat (percobaan $i/12)"
