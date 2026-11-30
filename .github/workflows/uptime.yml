@@ -1,0 +1,59 @@
+name: Uptime monitor
+# Cek ketersediaan host mikasa.me tiap 5 menit dan kabari lewat Telegram saat
+# tumbang/pulih. Berjalan di infra GitHub (BUKAN di server hosting), jadi tetap
+# mendeteksi dan mengabari walau server hosting mati total.
+#
+# Anti-spam: status disimpan di GitHub Actions cache dengan kunci content-hash,
+# jadi entri cache baru hanya dibuat saat status benar-benar berubah. Pesan
+# dikirim saat: (1) host baru tumbang, (2) daftar host tumbang berubah,
+# (3) pengingat tiap 60 menit selama masih tumbang, (4) saat semua host pulih.
+#
+# Secrets opsional: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID. Bila belum diisi,
+# notifikasi Telegram dilewati, tetapi run tetap ditandai gagal saat ada host
+# tumbang sehingga GitHub mengirim email ke pemilik repo sebagai jaring kedua.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Kirim pesan Telegram percobaan lalu keluar"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: uptime-monitor
+  cancel-in-progress: false
+jobs:
+  uptime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pulihkan status terakhir (untuk mendeteksi transisi)
+        uses: actions/cache/restore@v4
+        with:
+          path: uptime-state.json
+          key: uptime-state-latest
+          restore-keys: |
+            uptime-state-
+      - name: Cek host & kabari
+        id: check
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TEST: ${{ inputs.test }}
+        run: bash .github/scripts/uptime-check.sh
+      - name: Simpan status
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: uptime-state.json
+          key: uptime-state-${{ hashFiles('uptime-state.json') }}
+      - name: Tandai gagal bila ada host tumbang
+        if: steps.check.outputs.down == '1'
+        run: |
+          echo "Ada host tumbang; lihat ringkasan di atas."
+          exit 1
