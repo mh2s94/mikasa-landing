@@ -1,0 +1,36 @@
+name: Keepalive
+# GitHub otomatis MEMATIKAN scheduled workflow bila repo 60 hari tanpa aktivitas.
+# Workflow ini membuat commit kecil 2x sebulan agar repo tetap "aktif", sehingga
+# Uptime monitor (dan jadwal lain) tidak ikut dimatikan. Commit oleh GITHUB_TOKEN
+# tidak memicu workflow lain, jadi tidak menambah beban CI. [skip ci] sebagai pengaman.
+on:
+  schedule:
+    - cron: "17 4 1,15 * *" # tanggal 1 & 15, 04:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Perbarui penanda waktu
+        run: |
+          mkdir -p .github
+          printf 'Terakhir keepalive: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > .github/keepalive.txt
+          cat .github/keepalive.txt
+      - name: Commit & push bila berubah
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/keepalive.txt
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan; lewati commit."
+            exit 0
+          fi
+          git commit -m "chore(keepalive): segarkan aktivitas repo [skip ci]"
+          git push
