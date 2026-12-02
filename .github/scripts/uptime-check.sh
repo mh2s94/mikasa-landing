@@ -22,13 +22,24 @@ now=$(date -u +%s)
 stamp=$(date -u +"%Y-%m-%d %H:%M:%SZ")
 
 # ---- 1. cek tiap host ----
+# Coba ulang beberapa kali sebelum menyatakan tumbang, supaya gangguan jaringan
+# sesaat (blip) tidak langsung memicu alarm palsu. Host yang sehat sudah selesai
+# pada percobaan pertama; hanya yang gagal yang mengulang.
+ATTEMPTS=3        # jumlah percobaan per host
+RETRY_SLEEP=4     # jeda antar percobaan (detik)
+CHECK_TIMEOUT=12  # batas waktu tiap percobaan (detik)
 down=()
 details=""
 for entry in "${HOSTS[@]}"; do
   host=${entry% *}
   want=${entry##* }
-  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
-    -H 'Cache-Control: no-cache' "https://$host/" 2>/dev/null) || code=000
+  code=000
+  for attempt in $(seq 1 "$ATTEMPTS"); do
+    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time "$CHECK_TIMEOUT" \
+      -H 'Cache-Control: no-cache' "https://$host/" 2>/dev/null) || code=000
+    [ "$code" = "$want" ] && break
+    [ "$attempt" -lt "$ATTEMPTS" ] && sleep "$RETRY_SLEEP"
+  done
   printf '%-22s -> %s (harus %s)\n' "$host" "$code" "$want"
   details+="- $host: $code (harus $want)"$'\n'
   if [ "$code" != "$want" ]; then down+=("$host"); fi
