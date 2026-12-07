@@ -1,30 +1,16 @@
-type NavLink = {
-  label: string
-  href: string
-  external?: boolean
-}
-
-const LINKS: NavLink[] = [
+const LINKS = [
   { label: 'About', href: '#about' },
-  { label: 'Layanan', href: '#layanan' },
-  { label: 'Jaringan', href: 'https://monitor.mikasa.me', external: true },
-  { label: 'Underground', href: 'https://music.mikasa.me', external: true },
+  { label: 'Price', href: '#services' },
+  { label: 'Projects', href: '#projects' },
   { label: 'Contact', href: '#contact' },
 ]
 
 export default function Navbar() {
   return (
-    <nav className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 px-6 pt-6 text-[0.68rem] font-medium uppercase tracking-wide text-[#D7E2EA] sm:text-sm sm:tracking-wider md:px-10 md:pt-8 md:text-lg lg:text-[1.3rem]">
-      {LINKS.map((link) => (
-        <a
-          key={link.label}
-          href={link.href}
-          {...(link.external
-            ? { target: '_blank', rel: 'noopener noreferrer' }
-            : {})}
-          className="transition-opacity duration-200 hover:opacity-70"
-        >
-          {link.label}
+    <nav className="flex w-full justify-between px-6 pt-6 text-sm font-medium uppercase tracking-wider text-[#F4F0D8] md:px-10 md:pt-8 md:text-lg lg:text-[1.4rem]">
+      {LINKS.map((l) => (
+        <a key={l.label} href={l.href} className="transition-opacity duration-200 hover:opacity-70">
+          {l.label}
         </a>
       ))}
     </nav>

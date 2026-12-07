@@ -35,3 +35,38 @@
 ### Langkah berikut (menunggu keputusan user)
 - Setuju arah ini? Lalu: implementasi di `Showcase.tsx` (+ versi mobile 390px), atau
 - Minta varian lain (mis. tetap gaya HUD tapi palet baja & teks lebih besar).
+
+## 2026-12-07 · Rombak total → desain "Echo — 3D Studio"
+
+**Permintaan:** rombak seluruh mikasa landing memakai prompt Echo, tanpa mengubah isi prompt,
+fungsi Mikasa dimasukkan, tanpa bekas file desain lama, artefak asli (bukan gambar).
+(Arah showcase 06-12 di atas tidak dipakai lagi.)
+
+**Artefak (halaman hidup, privat):** https://claude.ai/artifact/2KzYbspbnwmJ5XskPXYvL2
+Prompt disimpan apa adanya: `docs/specs/source-prompt.md`.
+
+### Yang dikerjakan
+- Dihapus: semua komponen lama (Hero, About, AboutMotifs, Layanan, Showcase, HUD Art/ArtMobile,
+  Marquee, Contact, SocialLinks, dll), `src/data` lama, `public/media` lama, `tools/` perekam video, `docs` lama.
+- Ditulis baru sesuai prompt: HeroSection, MarqueeSection, AboutSection, ServicesSection, ProjectsSection,
+  ContactButton, LiveProjectButton, FadeIn, Magnet, AnimatedText. Semua teks, warna, ukuran, URL gambar persis prompt.
+- Fungsi Mikasa yang dimasukkan (tanpa mengubah prompt, hanya mengisi yang prompt tidak tentukan):
+  - Link nav: About→#about, Price→#services, Projects→#projects, Contact→#contact.
+  - Tombol "Contact Me" → #contact.
+  - "Live Project": 01→monitor.mikasa.me, 02→music.mikasa.me, 03→#contact.
+  - Section tambahan **Contact** (setelah Projects, gaya Echo): email hello@mikasa.me, link Mikasa Wireless & UNDERGROUND,
+    data jaringan langsung dari `/api/showcase.php` (node aktif, uptime 30 hari, trafik, klien; refresh 30 dtk),
+    5 media sosial, © 2026 Mauliyadi Hamsa.
+  - `<title>` = "Echo -- 3D Studio"; meta description memuat "Mauliyadi Hamsa" supaya cek live di deploy.yml tetap lolos.
+  - `.htaccess` CSP img-src ditambah images.higgs.ai & motionsites.ai (gambar prompt dimuat dari URL aslinya).
+  - Dipertahankan: `public/api/showcase.php`, semua workflow (.github), `public/media/.gitkeep` (deploy butuh folder media).
+- Environment cloud baru "mikasa-landing" mengizinkan images.higgs.ai & motionsites.ai (untuk unduh aset artefak).
+
+### Catatan
+- GIF ke-21 (`hero-celestia-preview-0yO3jXO8.gif`) **404 dari sumbernya** → kotak itu kosong di situs.
+- Artefak memakai salinan lokal aset (GIF dikompres jadi WebP animasi 5 dtk), karena artefak memblokir gambar dari host luar.
+- Di artefak, data jaringan tampil "belum bisa dimuat" (tidak ada PHP di sana); di mikasa.me berjalan normal.
+- Teks hero/about/services/projects masih teks Echo sesuai permintaan "tanpa mengubah sedikit pun".
+
+### Langkah berikut (opsional)
+- Ganti teks Echo dengan identitas Mauliyadi/Mikasa? Ganti GIF #21? Deploy via Actions → Deploy (ketik DEPLOY).

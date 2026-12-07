@@ -15,7 +15,7 @@ Options -Indexes
   Header always set X-Frame-Options "DENY" env=MIKASA_LANDING
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()" env=MIKASA_LANDING
   Header always set Cross-Origin-Opener-Policy "same-origin" env=MIKASA_LANDING
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" env=MIKASA_LANDING
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://images.higgs.ai https://motionsites.ai; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" env=MIKASA_LANDING
   # Tanpa includeSubDomains: subdomain tidak dipaksa apa pun.
   Header always set Strict-Transport-Security "max-age=31536000" env=MIKASA_LANDING
 </IfModule>

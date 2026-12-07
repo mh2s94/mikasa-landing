@@ -2,10 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 
 type MagnetProps = {
   children: ReactNode
-  /** Jarak (px) di luar tepi elemen tempat efek aktif. */
   padding?: number
-  disabled?: boolean
-  /** Semakin besar, semakin kecil pergeserannya. */
   strength?: number
   activeTransition?: string
   inactiveTransition?: string
@@ -13,56 +10,40 @@ type MagnetProps = {
   style?: CSSProperties
 }
 
-/**
- * Efek magnet: elemen mengikuti kursor yang mendekat, lalu kembali saat kursor pergi.
- */
 export default function Magnet({
   children,
-  padding = 100,
-  disabled = false,
-  strength = 2,
+  padding = 150,
+  strength = 3,
   activeTransition = 'transform 0.3s ease-out',
   inactiveTransition = 'transform 0.6s ease-in-out',
   className,
   style,
 }: MagnetProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const [isActive, setIsActive] = useState(false)
-  const [offset, setOffset] = useState({ x: 0, y: 0 })
+  const [active, setActive] = useState(false)
+  const [pos, setPos] = useState({ x: 0, y: 0 })
 
   useEffect(() => {
-    if (disabled) {
-      setIsActive(false)
-      setOffset({ x: 0, y: 0 })
-      return
-    }
-
-    const handleMove = (event: MouseEvent) => {
+    const onMove = (e: MouseEvent) => {
       const el = ref.current
       if (!el) return
-
-      const rect = el.getBoundingClientRect()
-      const centerX = rect.left + rect.width / 2
-      const centerY = rect.top + rect.height / 2
-
-      const withinX = Math.abs(centerX - event.clientX) < rect.width / 2 + padding
-      const withinY = Math.abs(centerY - event.clientY) < rect.height / 2 + padding
-
-      if (withinX && withinY) {
-        setIsActive(true)
-        setOffset({
-          x: (event.clientX - centerX) / strength,
-          y: (event.clientY - centerY) / strength,
-        })
+      const r = el.getBoundingClientRect()
+      const cx = r.left + r.width / 2
+      const cy = r.top + r.height / 2
+      const inside =
+        Math.abs(cx - e.clientX) < r.width / 2 + padding &&
+        Math.abs(cy - e.clientY) < r.height / 2 + padding
+      if (inside) {
+        setActive(true)
+        setPos({ x: (e.clientX - cx) / strength, y: (e.clientY - cy) / strength })
       } else {
-        setIsActive(false)
-        setOffset({ x: 0, y: 0 })
+        setActive(false)
+        setPos({ x: 0, y: 0 })
       }
     }
-
-    window.addEventListener('mousemove', handleMove, { passive: true })
-    return () => window.removeEventListener('mousemove', handleMove)
-  }, [disabled, padding, strength])
+    window.addEventListener('mousemove', onMove, { passive: true })
+    return () => window.removeEventListener('mousemove', onMove)
+  }, [padding, strength])
 
   return (
     <div
@@ -70,8 +51,8 @@ export default function Magnet({
       className={className}
       style={{
         ...style,
-        transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
-        transition: isActive ? activeTransition : inactiveTransition,
+        transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
+        transition: active ? activeTransition : inactiveTransition,
         willChange: 'transform',
       }}
     >

@@ -1,19 +1,19 @@
-import About from './components/About'
-import Contact from './components/Contact'
-import Hero from './components/Hero'
-import Layanan from './components/Layanan'
-import Marquee from './components/Marquee'
-import Showcase from './components/Showcase'
+import AboutSection from './components/AboutSection'
+import ContactSection from './components/ContactSection'
+import HeroSection from './components/HeroSection'
+import MarqueeSection from './components/MarqueeSection'
+import ProjectsSection from './components/ProjectsSection'
+import ServicesSection from './components/ServicesSection'
 
 export default function App() {
   return (
-    <div style={{ overflowX: 'clip', background: '#0C0C0C' }}>
-      <Hero />
-      <Marquee />
-      <About />
-      <Layanan />
-      <Showcase />
-      <Contact />
+    <div style={{ overflowX: 'clip', background: '#120D02' }}>
+      <HeroSection />
+      <MarqueeSection />
+      <AboutSection />
+      <ServicesSection />
+      <ProjectsSection />
+      <ContactSection />
     </div>
   )
 }
