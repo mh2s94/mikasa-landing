@@ -5,12 +5,12 @@ import Navbar from './Navbar'
 
 export default function Hero() {
   return (
-    <section className="relative flex h-screen flex-col overflow-x-clip bg-[#0C0C0C]">
+    <section className="relative flex h-screen h-[100svh] flex-col overflow-x-clip bg-[#0C0C0C]">
       <FadeIn y={-20} delay={0}>
         <Navbar />
       </FadeIn>
 
-      <FadeIn y={40} delay={0.15} className="relative z-20 mt-6 px-6 sm:mt-4 md:-mt-5 md:px-10">
+      <FadeIn y={40} delay={0.15} className="relative z-20 mt-4 px-6 sm:mt-2 md:mt-0 md:px-10">
         <span className="hero-heading block text-xs font-medium uppercase tracking-[0.3em] sm:text-sm md:text-base">
           hi, i&apos;m
         </span>

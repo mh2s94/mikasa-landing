@@ -29,7 +29,7 @@ function SiteCard({ site, index }: { site: ShowcaseSite; index: number }) {
               className="w-full"
             />
           ) : (
-            <span className="inline-flex w-full items-center justify-center rounded-full border-2 border-[#D7E2EA]/30 px-8 py-3 text-sm font-medium uppercase tracking-widest text-[#D7E2EA]/40 sm:py-3.5 sm:text-base">
+            <span className="inline-flex w-full items-center justify-center rounded-full border-2 border-[#D7E2EA]/40 px-8 py-3 text-sm font-medium uppercase tracking-widest text-[#D7E2EA]/60 sm:py-3.5 sm:text-base">
               Tampilan Saja
             </span>
           )}

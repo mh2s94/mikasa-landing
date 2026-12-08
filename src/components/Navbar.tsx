@@ -14,7 +14,7 @@ const LINKS: NavLink[] = [
 
 export default function Navbar() {
   return (
-    <nav className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 px-6 pt-6 text-[0.68rem] font-medium uppercase tracking-wide text-[#D7E2EA] sm:text-sm sm:tracking-wider md:px-10 md:pt-8 md:text-lg lg:text-[1.3rem]">
+    <nav aria-label="Navigasi utama" className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 px-6 pt-6 text-[0.75rem] font-medium uppercase tracking-wide text-[#D7E2EA] sm:text-sm sm:tracking-wider md:px-10 md:pt-8 md:text-lg lg:text-[1.3rem]">
       {LINKS.map((link) => (
         <a
           key={link.label}
@@ -22,7 +22,7 @@ export default function Navbar() {
           {...(link.external
             ? { target: '_blank', rel: 'noopener noreferrer' }
             : {})}
-          className="transition-opacity duration-200 hover:opacity-70"
+          className="inline-flex min-h-[44px] items-center transition-opacity duration-200 hover:opacity-70"
         >
           {link.label}
         </a>

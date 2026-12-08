@@ -27,7 +27,7 @@ export default function Contact() {
       <FadeIn y={30} delay={0.2} className="mt-12 flex justify-center">
         <ContactButton href="mailto:hello@mikasa.me" />
       </FadeIn>
-      <p className="mt-20 text-xs uppercase tracking-widest text-[#D7E2EA]/50">
+      <p className="mt-20 text-xs uppercase tracking-widest text-[#D7E2EA]/70">
         © 2026 Mauliyadi Hamsa
       </p>
     </section>

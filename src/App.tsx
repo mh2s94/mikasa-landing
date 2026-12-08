@@ -8,12 +8,15 @@ import Showcase from './components/Showcase'
 export default function App() {
   return (
     <div style={{ overflowX: 'clip', background: '#0C0C0C' }}>
+      <a href="#about" className="skip-link">Lewati ke konten</a>
+      <main>
       <Hero />
       <Marquee />
       <About />
       <Layanan />
       <Showcase />
       <Contact />
+      </main>
     </div>
   )
 }

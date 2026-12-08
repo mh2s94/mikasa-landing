@@ -57,23 +57,17 @@ const GROUPS: LayananGroup[] = [
 
 function LayananItemRow({ number, title, description }: LayananItem) {
   return (
-    <div className="flex w-full flex-col items-center gap-4 border-b border-[rgba(12,12,12,0.15)] py-8 sm:gap-5 sm:py-10 md:gap-6 md:py-12">
+    <div className="group flex h-full flex-col rounded-3xl border border-[#0C0C0C]/10 bg-[#0C0C0C]/[0.02] p-6 transition-colors duration-200 hover:border-[#0C0C0C]/30 sm:p-8">
       <span
-        className="font-black uppercase leading-none text-[#0C0C0C]"
-        style={{ fontSize: 'clamp(3rem, 10vw, 140px)' }}
+        className="font-black leading-none text-[#0C0C0C]/90"
+        style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)' }}
       >
         {number}
       </span>
-      <h4
-        className="font-bold uppercase text-[#0C0C0C]"
-        style={{ fontSize: 'clamp(1rem, 2.2vw, 2.1rem)' }}
-      >
+      <h4 className="mt-6 text-lg font-bold uppercase leading-tight text-[#0C0C0C] sm:text-xl">
         {title}
       </h4>
-      <p
-        className="max-w-2xl text-center leading-relaxed text-[#0C0C0C] opacity-60"
-        style={{ fontSize: 'clamp(0.85rem, 1.6vw, 1.25rem)' }}
-      >
+      <p className="mt-3 text-base leading-relaxed text-[#0C0C0C]/70">
         {description}
       </p>
     </div>
@@ -92,7 +86,7 @@ export default function Layanan() {
       >
         Layanan
       </h2>
-      <div className="mx-auto flex max-w-5xl flex-col gap-16 sm:gap-20 md:gap-24">
+      <div className="mx-auto flex max-w-5xl flex-col gap-14 sm:gap-16 md:gap-20">
         {GROUPS.map((group) => (
           <div key={group.title}>
             <div className="mb-6 flex items-end justify-between gap-4 border-b-2 border-[#0C0C0C] pb-4 sm:mb-8">
@@ -106,12 +100,12 @@ export default function Layanan() {
                 href={group.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="shrink-0 text-xs font-medium uppercase tracking-widest text-[#0C0C0C] transition-opacity duration-200 hover:opacity-60 sm:text-sm"
+                className="inline-flex min-h-[44px] shrink-0 items-center text-xs font-medium uppercase tracking-widest text-[#0C0C0C] transition-opacity duration-200 hover:opacity-60 sm:text-sm"
               >
                 Selengkapnya →
               </a>
             </div>
-            <div className="flex flex-col items-center">
+            <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
               {group.items.map((item) => (
                 <LayananItemRow key={item.number} {...item} />
               ))}

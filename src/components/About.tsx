@@ -47,7 +47,7 @@ export default function About() {
         </div>
 
         <FadeIn delay={0.2} y={30} className="mt-8">
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#D7E2EA]/55 sm:text-sm">
+          <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#D7E2EA]/70 sm:text-sm">
             {aboutAttribution}
           </p>
         </FadeIn>
@@ -72,7 +72,7 @@ export default function About() {
         </div>
 
         <FadeIn delay={0.1} y={30} className="mt-16 w-full md:mt-20">
-          <h3 className="mb-6 text-xs font-medium uppercase tracking-[0.3em] text-[#D7E2EA]/55 sm:text-sm">
+          <h3 className="mb-6 text-xs font-medium uppercase tracking-[0.3em] text-[#D7E2EA]/70 sm:text-sm">
             Terhubung
           </h3>
           <SocialLinks />
