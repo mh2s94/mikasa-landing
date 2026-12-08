@@ -5,7 +5,6 @@ import FadeIn from './FadeIn'
 import LiveProjectButton from './LiveProjectButton'
 import LiveShowcase from './LiveShowcase'
 import LiveStats from './LiveStats'
-import BuildingTopology from './BuildingTopology'
 import { useNetworkData } from './useNetworkData'
 
 function SiteCard({ site, index }: { site: ShowcaseSite; index: number }) {
@@ -107,10 +106,6 @@ export default function Showcase() {
         <div className="mx-auto mb-16 max-w-5xl overflow-hidden rounded-[30px] border-2 border-[#D7E2EA] bg-[#0C0C0C] sm:mb-20 sm:rounded-[40px] md:mb-24">
           <LiveShowcase data={data} state={state} />
         </div>
-      </FadeIn>
-
-      <FadeIn y={40}>
-        <BuildingTopology data={data} state={state} />
       </FadeIn>
 
       <div className="mx-auto grid max-w-5xl gap-6 sm:gap-8 md:grid-cols-3">
