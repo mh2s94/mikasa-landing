@@ -1,13 +1,19 @@
+import { useId, useState } from 'react'
 import type { ShowcaseSite } from '../data/showcase'
 import { showcaseSites } from '../data/showcase'
 import FadeIn from './FadeIn'
 import LiveProjectButton from './LiveProjectButton'
 import LiveShowcase from './LiveShowcase'
+import LiveStats from './LiveStats'
+import { useNetworkData } from './useNetworkData'
 
 function SiteCard({ site, index }: { site: ShowcaseSite; index: number }) {
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
+
   return (
     <FadeIn delay={index * 0.1} y={40} className="h-full">
-      <div className="flex h-full flex-col rounded-[30px] border-2 border-[#D7E2EA] bg-[#0C0C0C] p-6 sm:rounded-[40px] sm:p-8">
+      <article className="flex h-full flex-col rounded-[30px] border-2 border-[#D7E2EA] bg-[#0C0C0C] p-6 sm:rounded-[40px] sm:p-8">
         <span
           className="hero-heading font-black leading-none tracking-tight"
           style={{ fontSize: 'clamp(2.5rem, 6vw, 5rem)' }}
@@ -21,25 +27,56 @@ function SiteCard({ site, index }: { site: ShowcaseSite; index: number }) {
           {site.name}
         </h3>
         <p className="mt-1 text-sm font-light text-[#D7E2EA]/60">{site.host}</p>
-        <div className="mt-6 flex flex-1 items-end">
-          {site.href ? (
-            <LiveProjectButton
-              href={site.href}
-              label="Kunjungi Situs"
-              className="w-full"
-            />
-          ) : (
-            <span className="inline-flex w-full items-center justify-center rounded-full border-2 border-[#D7E2EA]/40 px-8 py-3 text-sm font-medium uppercase tracking-widest text-[#D7E2EA]/60 sm:py-3.5 sm:text-base">
-              Tampilan Saja
-            </span>
+        <p className="mt-4 text-base font-light leading-relaxed text-[#D7E2EA]/85">{site.summary}</p>
+
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label="Teknologi dan cakupan">
+          {site.stack.map((t) => (
+            <li
+              key={t}
+              className="whitespace-nowrap rounded-full border border-[#D7E2EA]/25 px-3 py-1 text-xs text-[#D7E2EA]/80"
+            >
+              {t}
+            </li>
+          ))}
+        </ul>
+
+        {open && (
+          <dl id={panelId} className="mt-5 space-y-3 border-t border-[#D7E2EA]/15 pt-5 text-sm leading-relaxed">
+            {[
+              ['Masalah', site.problem],
+              ['Solusi', site.solution],
+              ['Hasil', site.result],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt className="font-semibold text-[#D7E2EA]">{k}</dt>
+                <dd className="font-light text-[#D7E2EA]/75">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <div className="mt-6 flex flex-1 flex-col justify-end gap-3">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen((o) => !o)}
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#D7E2EA] px-8 py-3 text-sm font-medium uppercase tracking-widest text-[#0C0C0C] transition-opacity duration-200 hover:opacity-85"
+          >
+            {open ? 'Tutup studi kasus' : 'Lihat studi kasus'}
+          </button>
+          {site.href && (
+            <LiveProjectButton href={site.href} label="Kunjungi situs" className="w-full" />
           )}
         </div>
-      </div>
+      </article>
     </FadeIn>
   )
 }
 
 export default function Showcase() {
+  const { data, state } = useNetworkData()
+
   return (
     <section
       id="showcase"
@@ -56,14 +93,18 @@ export default function Showcase() {
           className="mx-auto mb-12 mt-6 max-w-[560px] text-center font-light leading-relaxed text-[#D7E2EA] sm:mb-16 md:mb-20"
           style={{ fontSize: 'clamp(0.95rem, 1.8vw, 1.25rem)' }}
         >
-          Motion graphic eksklusif dan kanal yang saya kelola: pemantauan
-          jaringan, majalah musik, dan panel internal.
+          Proyek yang saya bangun dan kelola sendiri, lengkap dengan angka live
+          dari jaringan yang sedang berjalan.
         </p>
+      </FadeIn>
+
+      <FadeIn y={30}>
+        <LiveStats data={data} state={state} />
       </FadeIn>
 
       <FadeIn y={40}>
         <div className="mx-auto mb-16 max-w-5xl overflow-hidden rounded-[30px] border-2 border-[#D7E2EA] bg-[#0C0C0C] sm:mb-20 sm:rounded-[40px] md:mb-24">
-          <LiveShowcase />
+          <LiveShowcase data={data} state={state} />
         </div>
       </FadeIn>
 

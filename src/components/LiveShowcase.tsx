@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Art, { type NetworkData } from './showcase/Art'
 import ArtMobile from './showcase/ArtMobile'
+import type { NetworkState } from './useNetworkData'
 
 /**
  * LiveShowcase — poster HUD data jaringan Mikasa.
@@ -60,41 +61,13 @@ function useIsNarrow() {
   return narrow
 }
 
-export default function LiveShowcase() {
+type LiveShowcaseProps = { data: NetworkData | null; state: NetworkState }
+
+export default function LiveShowcase({ data, state }: LiveShowcaseProps) {
   const reduce = usePrefersReducedMotion()
   const narrow = useIsNarrow()
-  const [data, setData] = useState<NetworkData | null>(null)
-  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [focus, setFocus] = useState(0)
   const clock = useClock(data?.timezone ?? 'Asia/Jayapura')
-
-  useEffect(() => {
-    let alive = true
-
-    const load = async () => {
-      try {
-        const res = await fetch('/api/showcase.php', { headers: { accept: 'application/json' } })
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        const json = (await res.json()) as NetworkData
-        if (!alive) return
-        if (json && json.ok) {
-          setData(json)
-          setState('ready')
-        } else {
-          setState((s) => (s === 'ready' ? 'ready' : 'error'))
-        }
-      } catch {
-        if (alive) setState((s) => (s === 'ready' ? 'ready' : 'error'))
-      }
-    }
-
-    load()
-    const t = window.setInterval(load, 30000)
-    return () => {
-      alive = false
-      window.clearInterval(t)
-    }
-  }, [])
 
   // giliran metrik: 0 perangkat, 1 uptime, 2 trafik, 3 jam sibuk
   useEffect(() => {
