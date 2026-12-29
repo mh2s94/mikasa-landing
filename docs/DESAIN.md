@@ -28,7 +28,7 @@ Memiringkan HP, menggeser jari, atau menggerakkan tetikus menggeser kamera; gita
 
 ## Cara kerjanya
 
-- Langit dan awan dihitung di luar halaman dengan perender awan volumetrik, lalu disimpan sebagai sepasang gambar per dunia di `public/media/film`:
+- Langit dan awan dihitung di luar halaman dengan perender awan volumetrik (`alat/langit`), lalu disimpan sebagai sepasang gambar per dunia di `public/media/film`:
   `-jauh` (langit dan awan di belakang benda) dan `-dekat` (awan di depan benda, tembus pandang). `-lebar` untuk layar mendatar, `-pantul` untuk pantulan di logam dan kaca.
   Isinya terang asli yang disandikan `e = (x / (1 + x)) ^ (1 / 2,2)`, dibuka lagi di shader.
 - Benda 3D (three.js) berdiri di antara kedua gambar itu, jadi awannya benar-benar menutupi kaki benda dan bergeser wajar saat kamera bergerak.

@@ -88,6 +88,9 @@ html[data-flat] .gambar-malam { background-image: url(/media/film/diam-malam.web
   html[data-flat] .gambar-siang { background-image: url(/media/film/diam-siang-lebar.webp); }
   html[data-flat] .gambar-malam { background-image: url(/media/film/diam-malam-lebar.webp); }
 }
+@media (min-width: 640px) and (min-aspect-ratio: 17/10) { /* jendela pendek: namanya lebih kecil supaya kalimatnya tidak menimpa huruf */
+  html[data-flat] .gambar-fajar { background-image: url(/media/film/diam-fajar-pendek.webp); }
+}
 html[data-flat] .film[data-dunia='fajar'] .gambar-fajar, html[data-flat] .film[data-dunia='biru'] .gambar-biru, html[data-flat] .film[data-dunia='gua'] .gambar-gua, html[data-flat] .film[data-dunia='siang'] .gambar-siang, html[data-flat] .film[data-dunia='malam'] .gambar-malam { opacity: 1; }
 
 /* ---- tulisan masuk setelah kabut dunianya terbuka ---- */
