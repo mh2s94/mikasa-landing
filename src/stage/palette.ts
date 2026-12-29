@@ -8,6 +8,8 @@ export interface Sky {
 
 export const DAWN: Sky = { top: [0.95, 0.455, 0.2], bottom: [1, 0.83, 0.64] }
 export const DAY: Sky = { top: [0.62, 0.8, 0.95], bottom: [0.97, 0.97, 0.955] }
+/** adegan Bot: hijau mint, cakramnya rebah seperti kolam */
+export const MINT: Sky = { top: [0.44, 0.81, 0.7], bottom: [0.93, 0.985, 0.935] }
 export const DUSK: Sky = { top: [0.87, 0.3, 0.13], bottom: [1, 0.68, 0.38] }
 
 export const GLARE: Rgb = [1, 0.95, 0.88]

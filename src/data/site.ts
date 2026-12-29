@@ -4,18 +4,20 @@ export const MONITOR = 'https://monitor.mikasa.me'
 export const VOUCHER = 'https://monitor.mikasa.me/#voucher'
 export const MAGAZINE = 'https://music.mikasa.me'
 export const TELEGRAM = 'https://t.me/mh2s94'
-export const BOT = { name: 'Mikasa Downloader', detail: 'Bot Telegram @MikasaDl_bot', href: 'https://t.me/MikasaDl_bot' } as const
+export const BOT = 'https://t.me/MikasaDl_bot'
+export const CHANNEL = 'https://t.me/MikasaCinema'
 export const EMAIL = 'hello@mikasa.me'
 
 export const mail = (subject: string): string => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`
 
-export type SceneId = 'depan' | 'jaringan' | 'musik' | 'kontak'
-export const scenes: readonly { id: SceneId; label: string }[] = [
-  { id: 'depan', label: 'Depan' },
-  { id: 'jaringan', label: 'Jaringan' },
-  { id: 'musik', label: 'Musik' },
-  { id: 'kontak', label: 'Kontak' },
-]
+export type SceneId = 'depan' | 'jaringan' | 'musik' | 'bot' | 'kontak'
+export const scenes = [
+  { id: 'depan', label: 'Depan', icon: 'home' },
+  { id: 'jaringan', label: 'Jaringan', icon: 'wifi' },
+  { id: 'musik', label: 'Musik', icon: 'disc' },
+  { id: 'bot', label: 'Bot', icon: 'bot' },
+  { id: 'kontak', label: 'Kontak', icon: 'chat' },
+] as const satisfies readonly { id: SceneId; label: string; icon: string }[]
 
 export type SocialIcon = 'instagram' | 'tiktok' | 'facebook'
 export const socials: readonly { icon: SocialIcon; label: string; detail: string; href: string }[] = [

@@ -1,4 +1,4 @@
-import { BOT, EMAIL, mail, socials, TELEGRAM } from '../data/site'
+import { EMAIL, mail, socials, TELEGRAM } from '../data/site'
 import { Door } from './Door'
 import { Icon } from './icons'
 
@@ -18,14 +18,6 @@ export function Contact() {
             <Door href={TELEGRAM} title="Telegram" detail="@mh2s94" tone="terbit" icon="telegram" />
             <Door href={mail('Halo Mauliyadi')} title="Email" detail={EMAIL} tone="putih" icon="mail" />
           </div>
-          <a href={BOT.href} target="_blank" rel="noopener noreferrer" className="tekan flex min-h-14 items-center gap-3 rounded-xl bg-arang-700 px-4 py-2">
-            <Icon name="robot" className="size-6" />
-            <span className="grid flex-1 text-base font-semibold leading-5 tracking-tight">
-              {BOT.name}
-              <span className="text-sm font-normal leading-5 tracking-normal text-white/80">{BOT.detail}</span>
-            </span>
-            <Icon name="arrow" className="size-4" />
-          </a>
           <ul className="grid grid-cols-4 gap-2">
             {socials.map((s) => (
               <li key={s.href}>

@@ -81,11 +81,12 @@ vec3 kaca(vec3 p,vec3 n,vec3 d,vec3 rd,vec2 s,mat3 W,float muka){
   vec3 m=normalize(n+vec3(-lereng(p.xy,0.)*muka*(1.-.75*uk.x)*(n.z<0.?-1.:1.),0));
   float c=sat(-dot(d,m)), F=.04+.96*pow(1.-c,5.);
   vec3 q=refract(d,m,1./1.5), x, nb; float jalan;
-  float qz=abs(q.z)<1e-3?(q.z<0.?-1e-3:1e-3):q.z, tb=((q.z<0.?-T:T)-p.z)/qz, rb=length(p.xy+q.xy*tb), dekat=2.5/(uJari*uPx);
+  float qz=abs(q.z)<1e-3?(q.z<0.?-1e-3:1e-3):q.z, tb=((q.z<0.?-T:T)-p.z)/qz, rb=length(p.xy+q.xy*tb), dekat=2.5/(uJari*uPx*max(abs(d.z),.35)); // makin rebah cakramnya, makin lebar satu piksel di mukanya
   if(abs(rb-(R-E))<dekat||abs(rb-(L+E))<dekat) gTepi=1.;
   if(rb<R-E&&rb>L+E){ x=p+q*tb; jalan=tb; nb=vec3(0,0,q.z<0.?-1.:1.); }
   else { float u=.012; for(int i=0;i<14;i++){ float h=-bentuk(p+q*u); if(h<.0012)break; u+=max(h,.004);} x=p+q*u; jalan=u; nb=arahLuar(x); }
-  vec3 e=refract(q,-nb,1.5); float tir=0.; if(dot(e,e)<.5){ e=reflect(q,-nb); tir=1.; }
+  // mendekati sudut kritis cahaya berangsur memantul kembali ke dalam kaca; di bawah nol semuanya memantul
+  vec3 e=refract(q,-nb,1.5), pantul=reflect(q,-nb); float cb=dot(q,nb), kritis=1.-2.25*(1.-cb*cb), balik=1.-smoothstep(0.,.12,kritis), tir=0.; if(kritis<=0.){ e=pantul; tir=1.; }
   vec3 xw=W*x, ew=W*e, lihat=ruangTerang(ew), tembus=lihat;
   if(ew.z<-.05){ // titik di dinding belakang; tiap warna dibelokkan sedikit berbeda
     vec3 w=xw+ew*((-B-xw.z)/ew.z); vec2 h=w.xy*(D/(D+B)), geser=h-s; vec3 jum=vec3(0), bob=vec3(0);
@@ -94,7 +95,8 @@ vec3 kaca(vec3 p,vec3 n,vec3 d,vec3 rd,vec2 s,mat3 W,float muka){
       vec2 g=isiLatar(uPos+(s+geser*(1.+(f-.5)*uUrai))*vec2(1,-1)*uJari); jum+=k*mix(mix(atas,uTinta,g.x),bawah,g.y); bob+=k; }
     tembus=mix(jum/bob,lihat,smoothstep(1.5,2.6,length(h)));
   }
-  tembus=mix(tembus,lihat*.9,tir*.8)*exp(-jalan*vec3(.20,.17,.15));
+  if(balik>0.) tembus=mix(tembus,(tir>0.?lihat:ruangTerang(W*pantul))*.92,balik);
+  tembus*=exp(-jalan*vec3(.20,.17,.15));
   tembus=mix(tembus,uTinta,uk.x*.92); tembus=mix(tembus,vec3(1),uk.y);
   vec3 h1=normalize(vec3(-.4104,.7295,.5472)-rd), h2=normalize(vec3(.7547,.3522,.5534)-rd), mw=W*m;
   return mix(tembus,ruangTerang(W*reflect(d,m)),F)+pow(sat(dot(mw,h1)),260.)*2.2+pow(sat(dot(mw,h2)),120.)*.5;
@@ -123,9 +125,10 @@ vec4 sinar(vec2 css){
   gTepi=0.;
   vec2 s=(css-uPos)/uJari*vec2(1,-1); float gel=smoothstep(-.7,.7,css.y-uHor); // 0 kaca (udara), 1 logam (tanah)
   vec4 luar=vec4(0);
-  if(gel<1.){ // bayangan lembut dan sabit cahaya terurai di langit
-    vec2 q=(css-uPos-vec2(uJari*.12,uJari*.20))/uJari; float l=length(q), b=(1.-smoothstep(.50,1.26,l))*.24; luar=vec4(vec3(.10,.03,.02)*b,b);
-    float a=atan(q.y,q.x), sb=smoothstep(.55,.0,abs(a-1.05))+.5*smoothstep(.35,0.,abs(a+2.5));
+  if(gel<1.){ // bayangan yang jatuh ke dinding menurut kemiringan cakram, dan sabit cahaya terurai di tepinya
+    vec3 nz=uRot*vec3(0,0,1), arah=vec3(-.15,.25,1.), w=vec3(s*(D+B)/D,-B); float turun=dot(arah,nz); turun=abs(turun)<.12?(turun<0.?-.12:.12):turun;
+    vec3 q=w-arah*(dot(w,nz)/turun); float l=length(q), b=(1.-smoothstep(.55,1.24,l))*.24; luar=vec4(vec3(.10,.03,.02)*b,b);
+    float a=atan(-s.y,s.x), sb=smoothstep(.55,.0,abs(a-1.05))+.5*smoothstep(.35,0.,abs(a+2.5));
     luar.rgb+=texture(uPelangi,vec2(.098+.092*sat((1.13-l)/.24),.5)).rgb*sb*.30*step(l,1.13)*step(.89,l); luar*=1.-gel; }
   if(dot(s,s)>1.35) return luar;
   mat3 I=transpose(uRot); vec3 ro=vec3(0,0,D), rd=normalize(vec3(s,0)-ro), a=I*ro, d=I*rd;

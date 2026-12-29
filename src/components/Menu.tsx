@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { scenes, type SceneId } from '../data/site'
-import { DAWN, DAY, DUSK, hex } from '../stage/palette'
+import { Icon } from './icons'
+import { DAWN, DAY, DUSK, hex, MINT } from '../stage/palette'
 
 // bilah alamat di HP ikut berwarna seperti bagian atas adegan
-const bar: Record<SceneId, string> = { depan: hex(DAWN.top), jaringan: hex(DAY.top), musik: '#000000', kontak: hex(DUSK.top) }
+const bar: Record<SceneId, string> = { depan: hex(DAWN.top), jaringan: hex(DAY.top), musik: '#000000', bot: hex(MINT.top), kontak: hex(DUSK.top) }
 
 /** Menu bawah (HP) atau kanan atas (laptop). Lapisan putih dipotong di pilihan aktif, jadi warna tulisannya berganti tepat di tepinya. */
 export function Menu() {
@@ -33,16 +34,17 @@ export function Menu() {
   }, [active])
 
   const at = scenes.findIndex((s) => s.id === active)
-  const item = 'flex flex-1 items-center justify-center rounded-full text-sm font-medium lebar:min-w-24 ceper:min-w-20'
+  const item = 'flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium leading-4 lebar:min-w-[clamp(4.75rem,9.5vw,6rem)] lebar:text-sm'
   return (
     <nav
       aria-label="Bagian halaman"
-      className="muncul fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-menu mx-auto h-16 max-w-md rounded-full bg-arang-900 p-1.5 ring-1 ring-white/10 lebar:bottom-auto lebar:left-auto lebar:right-[var(--tepi)] lebar:top-4 lebar:mx-0 lebar:h-14 ceper:top-2 ceper:h-12"
+      className="muncul fixed inset-x-3 sempit:inset-x-2 bottom-[calc(12px+env(safe-area-inset-bottom))] z-menu mx-auto h-16 max-w-md rounded-full bg-arang-900 p-1.5 ring-1 ring-white/10 lebar:bottom-auto lebar:left-auto lebar:right-[var(--tepi)] lebar:top-4 lebar:mx-0 lebar:h-14 lebar:max-w-none ceper:top-2 ceper:h-12"
       style={{ '--tunda': '160ms' } as React.CSSProperties}
     >
       <div className="relative flex h-full">
         {scenes.map((s) => (
           <a key={s.id} href={`#${s.id}`} aria-current={s.id === active ? 'true' : undefined} className={`${item} text-white/80`}>
+            <Icon name={s.icon} className="size-5 lebar:hidden" />
             {s.label}
           </a>
         ))}
@@ -53,6 +55,7 @@ export function Menu() {
         >
           {scenes.map((s) => (
             <span key={s.id} className={item}>
+              <Icon name={s.icon} className="size-5 lebar:hidden" />
               {s.label}
             </span>
           ))}

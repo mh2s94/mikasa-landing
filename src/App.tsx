@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { About } from './components/About'
+import { BotScene } from './components/BotScene'
 import { Contact } from './components/Contact'
 import { Front } from './components/Front'
 import { Menu } from './components/Menu'
@@ -38,6 +39,7 @@ export default function App() {
         <Front motion={motion} onAbout={() => setAbout(true)} />
         <NetworkScene network={network} />
         <Music hours={network.data?.hours ?? null} stage={stage} />
+        <BotScene stage={stage} motion={motion.on} />
         <Contact />
       </main>
       <Menu />

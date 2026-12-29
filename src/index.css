@@ -89,7 +89,9 @@ html[data-gerak='on'] { scroll-behavior: smooth; }
 .panggung[data-cakram] canvas { opacity: 1; }
 .panggung[data-flat] canvas { display: none; }
 .cadangan { display: none; }
-.panggung[data-flat] .cadangan { display: block; position: absolute; left: 0; top: 0; width: 440px; height: 440px; transform-origin: 0 0; background-size: 100% 100%; }
+.panggung[data-flat] .cadangan { display: block; position: absolute; left: 0; top: 0; width: 440px; height: 440px; transform-origin: 0 0; background-size: 100% 100%; mask-image: radial-gradient(closest-side, #000 90%, transparent); }
+/* gambar kacanya satu, langitnya empat: warnanya diambil dari langit di belakangnya */
+.panggung[data-flat] [data-lapis='kaca'] { mix-blend-mode: luminosity; }
 
 @media (min-width: 640px) and (min-aspect-ratio: 11/10) {
   .nama span { display: inline-block; }

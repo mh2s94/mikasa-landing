@@ -1,8 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
-import { css, DAWN, DAY, DUSK, GLARE, skyGradient, sunGradient } from '../stage/palette'
+import { css, DAWN, DAY, DUSK, GLARE, MINT, skyGradient, sunGradient } from '../stage/palette'
 import { Stage } from '../stage/stage'
 
-export type StageHandle = Pick<Stage, 'setPlayhead' | 'beat'>
+export type StageHandle = Pick<Stage, 'setPlayhead' | 'beat' | 'drop'>
 
 interface Props {
   motion: boolean
@@ -25,6 +25,7 @@ export const StageView = forwardRef<StageHandle, Props>(function StageView({ mot
         canvas: pick<HTMLCanvasElement>('kanvas'),
         dawn: pick('pagi'),
         day: pick('siang'),
+        mint: pick('mint'),
         dusk: pick('senja'),
         glare: pick('silau'),
         sun: pick('surya'),
@@ -48,12 +49,14 @@ export const StageView = forwardRef<StageHandle, Props>(function StageView({ mot
   useImperativeHandle(handle, () => ({
     setPlayhead: (at) => stage.current?.setPlayhead(at),
     beat: (power) => stage.current?.beat(power),
+    drop: (x, y) => stage.current?.drop(x, y),
   }))
 
   return (
     <div ref={root} className="panggung" aria-hidden="true" key={String(motion)}>
       <div data-lapis="pagi" className="langit" style={{ backgroundImage: skyGradient(DAWN) }} />
       <div data-lapis="siang" className="langit" style={{ backgroundImage: skyGradient(DAY) }} />
+      <div data-lapis="mint" className="langit" style={{ backgroundImage: skyGradient(MINT) }} />
       <div data-lapis="senja" className="langit" style={{ backgroundImage: skyGradient(DUSK) }} />
       <div data-lapis="silau" className="silau" style={{ backgroundColor: css(GLARE) }} />
       <div data-lapis="surya" className="surya" style={{ backgroundImage: sunGradient() }} />

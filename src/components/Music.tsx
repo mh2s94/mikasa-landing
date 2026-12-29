@@ -78,7 +78,7 @@ export function Music({ hours, stage }: { hours: readonly number[] | null; stage
               Majalah independen untuk musik ekstrem. Saya pendiri dan pemimpin redaksinya.
             </p>
           </div>
-          <ul className="grid gap-2 text-sm font-medium leading-5 lebar:text-base besar:gap-3 besar:text-xl ceper:hidden">
+          <ul className="grid gap-2 text-sm font-medium leading-5 lebar:text-base besar:gap-3 besar:text-xl ceper:hidden pendek:hidden">
             {offers.map((s) => (
               <li key={s.icon} className="flex items-center gap-2">
                 <Icon name={s.icon} />

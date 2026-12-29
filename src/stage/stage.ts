@@ -1,6 +1,6 @@
 // Pengendali panggung: membaca gulir, jari, dan kemiringan HP, lalu menggerakkan langit, nama, tanah, dan cakram bersama-sama.
 import { compile, rainbow, rotation, texture, type Uniforms } from './gl'
-import { DAWN, DAY, DUSK, GLARE, GLOW, INK, LABEL, mix, SKY_HEIGHT, type Rgb } from './palette'
+import { DAWN, DAY, DUSK, GLARE, GLOW, INK, LABEL, MINT, mix, SKY_HEIGHT, type Rgb } from './palette'
 import { Quality } from './quality'
 import { loadScore, OPENING_LENGTH, type Journey, type Opening, type Score } from './score'
 import { FRAGMENT, VERTEX } from './shader'
@@ -10,6 +10,7 @@ export interface Layers {
   canvas: HTMLCanvasElement
   dawn: HTMLElement
   day: HTMLElement
+  mint: HTMLElement
   dusk: HTMLElement
   glare: HTMLElement
   sun: HTMLElement
@@ -80,7 +81,7 @@ export class Stage {
   private w = 1
   private h = 1
   private spots: Spot[] = []
-  private tops: number[] = [0, 1, 2, 3]
+  private tops: number[] = [0, 1]
   private block = { y: 0, height: 1 }
 
   private raf = 0
@@ -166,6 +167,12 @@ export class Stage {
     this.wake()
   }
 
+  /** sesuatu jatuh ke cakram di titik layar ini */
+  drop(x: number, y: number): void {
+    const hit = this.onDisc(x, y)
+    if (hit) this.ripple(hit[0], hit[1], 1.15)
+  }
+
   /** hentakan dari riff */
   beat(power: number): void {
     this.flash = Math.max(this.flash, power)
@@ -249,7 +256,7 @@ export class Stage {
 
   // ---- masukan ----
 
-  /** 0 Depan .. 3 Kontak, dari posisi gulir */
+  /** 0 Depan .. 4 Kontak, dari posisi gulir */
   private position(): number {
     const y = window.scrollY, { tops } = this
     let i = 0
@@ -385,12 +392,12 @@ export class Stage {
   // ---- menggambar ----
 
   private paint(o: Opening, journey: Journey | null, now = 0): void {
-    const j = journey ?? { place: 0, horizon: 0, swell: 1, tiltX: -0.35, tiltY: 0.42, waves: 0.5, lens: 0.42, hours: 0, day: 0, dusk: 0, glare: 0, sun: 0.42, sunX: 0.55, spin: 0 }
+    const j = journey ?? { place: 0, horizon: 0, swell: 1, tiltX: -0.35, tiltY: 0.42, waves: 0.5, lens: 0.42, hours: 0, day: 0, mint: 0, dusk: 0, glare: 0, sun: 0.42, sunX: 0.55, spin: 0 }
     const { w, h, el, spots } = this
     if (!spots.length) return
     if (!journey) o = { ...STILL, line: 0, sky: 0, lamps: 0, nameUnder: 1 } // sebelum naskah siap: gelap
     const first = spots[0], end = spots[spots.length - 1]
-    const horizons = [first.y + first.r * 0.46, h * 1.25, -h * 0.16, end.y + end.r * 0.04]
+    const horizons = [first.y + first.r * 0.46, h * 1.25, -h * 0.16, h * 1.25, end.y + end.r * 0.04]
     const horizon = along(horizons, j.horizon)
     const buried = o.buried * (horizon + first.r * 1.12 - first.y)
     const disc = (this.disc = {
@@ -407,6 +414,7 @@ export class Stage {
     const skyY = horizon - h * SKY_HEIGHT
     place(el.dawn, skyY, o.sky)
     place(el.day, skyY, j.day)
+    place(el.mint, skyY, j.mint)
     place(el.dusk, skyY, j.dusk)
     el.glare.style.opacity = (j.glare * o.sky).toFixed(3)
     const sun = j.sun * o.sky
@@ -462,7 +470,7 @@ export class Stage {
     gl.scissor(left, ch - bottom, right - left, bottom - top)
 
     const skies = (part: 'top' | 'bottom'): Rgb => {
-      const c = mix(mix(mix(DAWN[part], DAY[part], j.day), DUSK[part], j.dusk), GLARE, j.glare)
+      const c = mix(mix(mix(mix(DAWN[part], DAY[part], j.day), MINT[part], j.mint), DUSK[part], j.dusk), GLARE, j.glare)
       return mix([0, 0, 0], c, o.sky)
     }
     const one = (name: string, value: number) => gl.uniform1f(u[name], value)

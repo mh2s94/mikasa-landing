@@ -4,12 +4,12 @@
 Di bawah garis: tanah, cakramnya logam beralur yang mengurai cahaya jadi pelangi (UNDERGROUND).
 Menggulir berarti menggerakkan garis itu. "Satu di udara, satu di bawah tanah."
 
-**Empat adegan, masing-masing satu layar:** Depan (langit pagi), Jaringan (langit siang), Musik (bawah tanah), Kontak (senja).
+**Lima adegan, masing-masing satu layar:** Depan (langit pagi), Jaringan (langit siang), Musik (bawah tanah), Bot (hijau mint, cakram rebah seperti kolam dan link jatuh ke dalamnya), Kontak (senja).
 
 | Mau mengubah | Buka |
 |---|---|
 | Tautan, sosial media, teks "Tentang saya" | `src/data/site.ts` |
-| Kalimat di tiap adegan | `src/components/Front.tsx`, `NetworkScene.tsx`, `Music.tsx`, `Contact.tsx` |
+| Kalimat di tiap adegan | `src/components/Front.tsx`, `NetworkScene.tsx`, `Music.tsx`, `BotScene.tsx`, `Contact.tsx` |
 | Warna langit dan cahaya | `src/stage/palette.ts` (dipakai CSS dan shader sekaligus) |
 | Waktu dan gerak (pembuka, perpindahan) | `src/stage/score.ts` (Theatre.js) |
 | Rupa cakram | `src/stage/shader.ts` |
