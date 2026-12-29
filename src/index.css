@@ -1,31 +1,126 @@
+@font-face { font-family: Manrope; font-weight: 200 800; font-display: swap; src: url('./assets/fonts/manrope.woff2') format('woff2'); }
+@font-face { font-family: 'Saira Judul'; font-weight: 700; font-display: swap; src: url('./assets/fonts/saira-judul.woff2') format('woff2'); }
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+:root {
+  --tepi: 20px; /* jarak kiri kanan */
+  --kepala: 64px;
+  --menu: 96px; /* ruang untuk menu bawah */
+}
+@media (min-width: 640px) and (min-aspect-ratio: 11/10) {
+  :root { --tepi: clamp(32px, 5vw, 112px); --kepala: 88px; --menu: 56px; }
+}
+/* HP yang dimiringkan: pendek dan lebar */
+@media (max-height: 520px) and (min-aspect-ratio: 11/10) {
+  :root { --tepi: 24px; --kepala: 64px; --menu: 16px; }
 }
 
-html,
-body,
-#root {
-  margin: 0;
-  padding: 0;
-  background: #0c0c0c;
+@layer base {
+  html { background: #4a4f73; color: #fff; -webkit-text-size-adjust: 100%; scrollbar-color: rgb(255 255 255 / 0.4) transparent; }
+  body { @apply font-sans text-base font-medium antialiased; touch-action: pan-y; overscroll-behavior-x: none; }
+  h1, h2 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: theme('colors.emas'); color: #000; }
+  :focus-visible { outline: 3px solid theme('colors.emas'); outline-offset: 3px; box-shadow: 0 0 0 3px #000; }
 }
 
-body {
-  font-family: 'Kanit', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+/* ---- gulir: satu usapan, satu dunia ---- */
+@media (min-height: 560px) and (pointer: coarse) {
+  html { scroll-snap-type: y mandatory; }
 }
 
-.hero-heading {
-  background: linear-gradient(180deg, #646973 0%, #bbccd7 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+@layer components {
+  .adegan {
+    @apply relative z-isi;
+    min-height: 100svh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .adegan:last-of-type { min-height: 100lvh; }
+  .isi {
+    @apply flex flex-col;
+    min-height: 100svh;
+    padding: 0 max(var(--tepi), env(safe-area-inset-right)) calc(var(--menu) + env(safe-area-inset-bottom)) max(var(--tepi), env(safe-area-inset-left));
+  }
+  /* ruang kosong tempat benda 3D dunia itu berdiri */
+  .slot { @apply relative flex-1; min-height: 120px; }
+  @media (max-height: 520px) and (min-aspect-ratio: 11/10) { .slot { min-height: 72px; } }
+
+  /* tombol: putih untuk yang utama, gelap untuk yang kedua */
+  .tombol {
+    @apply flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-base font-bold leading-6 ceper:h-12 pendek:h-12;
+  }
+  @media (max-width: 379px) { .tombol { padding-inline: 16px; } }
+  .tombol-putih { @apply bg-white text-black; }
+  .tombol-gelap { @apply bg-malam/70 text-white; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28); }
+  .pintu { @apply flex min-h-[84px] flex-col justify-between rounded-3xl p-4 text-left pendek:min-h-[72px] pendek:py-3 ceper:min-h-[64px] ceper:py-2; }
+  .tekan { @apply transition-transform duration-200 ease-gerak; -webkit-tap-highlight-color: transparent; }
+  .tekan:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .tekan .panah { transition: transform 300ms theme('transitionTimingFunction.gerak'); }
+    .tekan:hover .panah { transform: translate(3px, -3px); }
+    .tombol-gelap { transition: transform 200ms theme('transitionTimingFunction.gerak'), background-color 200ms ease; }
+    .tombol-gelap:hover { background-color: rgb(10 14 26 / 0.9); }
+  }
 }
+
+/* ---- film di belakang halaman ---- */
+.film { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: 0; overflow: hidden; pointer-events: none; contain: strict; background: linear-gradient(#75738f, #565c80 45%, #454a6e); } /* sewarna bingkai pertama film, jadi tidak ada kedipan saat dimuat */
+.film canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 500ms ease; }
+.film[data-nyala] canvas { opacity: 1; }
+
+/* tanpa WebGL2: lima gambar jadi, berganti menurut bagian yang sedang dibuka */
+.film i { display: none; }
+html[data-flat] .film canvas { display: none; }
+html[data-flat] .film i { display: block; position: absolute; inset: 0; opacity: 0; transition: opacity 500ms ease; background-position: center top; background-size: cover; }
+html[data-flat] .gambar-fajar { background-image: url(/media/film/diam-fajar.webp); }
+html[data-flat] .gambar-biru { background-image: url(/media/film/diam-biru.webp); }
+html[data-flat] .gambar-gua { background-image: url(/media/film/diam-gua.webp); }
+html[data-flat] .gambar-siang { background-image: url(/media/film/diam-siang.webp); }
+html[data-flat] .gambar-malam { background-image: url(/media/film/diam-malam.webp); }
+@media (min-width: 640px) and (min-aspect-ratio: 11/10) {
+  html[data-flat] .gambar-fajar { background-image: url(/media/film/diam-fajar-lebar.webp); }
+  html[data-flat] .gambar-biru { background-image: url(/media/film/diam-biru-lebar.webp); }
+  html[data-flat] .gambar-gua { background-image: url(/media/film/diam-gua-lebar.webp); }
+  html[data-flat] .gambar-siang { background-image: url(/media/film/diam-siang-lebar.webp); }
+  html[data-flat] .gambar-malam { background-image: url(/media/film/diam-malam-lebar.webp); }
+}
+@media (min-width: 640px) and (min-aspect-ratio: 17/10) { /* jendela pendek: namanya lebih kecil supaya kalimatnya tidak menimpa huruf */
+  html[data-flat] .gambar-fajar { background-image: url(/media/film/diam-fajar-pendek.webp); }
+}
+html[data-flat] .film[data-dunia='fajar'] .gambar-fajar, html[data-flat] .film[data-dunia='biru'] .gambar-biru, html[data-flat] .film[data-dunia='gua'] .gambar-gua, html[data-flat] .film[data-dunia='siang'] .gambar-siang, html[data-flat] .film[data-dunia='malam'] .gambar-malam { opacity: 1; }
+
+/* ---- tulisan masuk setelah kabut dunianya terbuka ---- */
+.naik { opacity: 0; transform: translateY(20px); transition: opacity 180ms ease, transform 240ms ease; }
+.adegan[data-tampil] .naik {
+  opacity: 1;
+  transform: none;
+  transition: opacity 560ms theme('transitionTimingFunction.gerak'), transform 760ms theme('transitionTimingFunction.gerak');
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+html:not([data-gerak='on']) .naik { transform: none; }
+
+.muncul { opacity: 0; transform: translateY(16px); transition: opacity 600ms theme('transitionTimingFunction.gerak') var(--tunda, 0ms), transform 760ms theme('transitionTimingFunction.gerak') var(--tunda, 0ms); }
+html[data-siap] .muncul { opacity: 1; transform: none; }
+html:not([data-gerak='on']) .muncul { transform: none; }
+
+/* ---- menu ---- */
+.menu { background: rgb(10 14 26 / 0.66); backdrop-filter: blur(18px) saturate(1.4); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2), 0 12px 32px rgb(4 8 20 / 0.35); }
+.menu-aktif { transition: clip-path 420ms theme('transitionTimingFunction.gerak'); }
+html:not([data-gerak='on']) .menu-aktif { transition: none; }
+
+/* ---- jam ramai: batang tumbuh dari bawah saat dunianya terbuka ---- */
+.batang { transform: scaleY(0); transform-origin: bottom; transition: transform 200ms ease; }
+.adegan[data-tampil] .batang { transform: none; transition: transform 900ms theme('transitionTimingFunction.gerak'); transition-delay: calc(320ms + var(--j) * 22ms); }
+html:not([data-gerak='on']) .batang { transform: none; transition: none; }
+
+/* ---- lembar "Tentang saya" ---- */
+@media (pointer: coarse) { html:has(.lembar[open]) { overflow: hidden; } }
+.lembar { @apply m-0 max-w-none bg-transparent p-0 text-white; width: 100%; max-height: none; height: 100%; }
+.lembar::backdrop { background: rgb(4 7 16 / 0.6); }
+.lembar > div { transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1), opacity 300ms ease; }
+@starting-style { .lembar[open] > div { transform: translateY(40%); opacity: 0; } }
+html:not([data-gerak='on']) .lembar > div { transition: none; }

@@ -6,3 +6,7 @@ dist-ssr
 .superpowers/
 *.log
 .preview/
+alat/langit/hasil/
+alat/langit/uji/
+alat/langit/topeng/*.u8
+__pycache__/

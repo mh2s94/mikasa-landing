@@ -1,87 +1,42 @@
-import AboutMotifs from './AboutMotifs'
-import AnimatedText from './AnimatedText'
-import ContactButton from './ContactButton'
-import FadeIn from './FadeIn'
-import SocialLinks from './SocialLinks'
-import { aboutAttribution, aboutParagraphs, aboutPoints } from '../data/about'
+import { useEffect, useRef } from 'react'
+import { about, TELEGRAM } from '../data/site'
+import { Icon } from './icons'
 
-export default function About() {
-  const [lead, ...rest] = aboutParagraphs
+export function About({ open, onClose }: { open: boolean; onClose(): void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const node = dialog.current!
+    if (open && !node.open) node.showModal()
+    if (!open && node.open) node.close()
+  }, [open])
 
   return (
-    <section
-      id="about"
-      className="relative min-h-screen overflow-hidden px-5 py-20 sm:px-8 md:px-10 md:py-32"
-    >
-      <AboutMotifs />
-
-      <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center text-center">
-        <FadeIn delay={0} y={40} className="mb-10 sm:mb-14 md:mb-16">
-          <h2
-            className="hero-heading font-black uppercase leading-none tracking-tight"
-            style={{ fontSize: 'clamp(3rem, 12vw, 160px)' }}
-          >
-            About me
-          </h2>
-        </FadeIn>
-
-        <FadeIn delay={0.1} y={40} className="max-w-[620px]">
-          <AnimatedText
-            text={lead}
-            className="font-semibold uppercase tracking-wide text-[#D7E2EA]"
-            style={{ fontSize: 'clamp(1.1rem, 2.4vw, 1.6rem)' }}
-          />
-        </FadeIn>
-
-        <div className="mt-8 flex max-w-[640px] flex-col gap-5">
-          {rest.map((paragraph, i) => (
-            <FadeIn key={i} delay={0.1 + i * 0.08} y={30}>
-              <p
-                className="font-light leading-relaxed text-[#D7E2EA]/85"
-                style={{ fontSize: 'clamp(0.95rem, 1.8vw, 1.2rem)' }}
-              >
-                {paragraph}
-              </p>
-            </FadeIn>
-          ))}
+    <dialog ref={dialog} className="lembar" aria-labelledby="judul-tentang" onClose={onClose} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[32px] bg-malam px-5 pb-8 ring-1 ring-white/15 lebar:inset-x-auto lebar:bottom-auto lebar:left-1/2 lebar:top-1/2 lebar:w-[720px] lebar:-translate-x-1/2 lebar:-translate-y-1/2 lebar:max-h-[92dvh] lebar:rounded-[32px] lebar:px-10 lebar:pb-10">
+        <div className="sticky top-0 z-isi -mx-5 flex items-center justify-between bg-malam px-5 pb-2 pt-4 lebar:-mx-10 lebar:px-10 lebar:pt-6">
+          <p className="text-base font-bold">Tentang saya</p>
+          <button type="button" onClick={onClose} className="tekan -mr-1 grid size-12 place-items-center rounded-full bg-white text-black" aria-label="Tutup">
+            <Icon name="close" />
+          </button>
         </div>
-
-        <FadeIn delay={0.2} y={30} className="mt-8">
-          <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#D7E2EA]/55 sm:text-sm">
-            {aboutAttribution}
-          </p>
-        </FadeIn>
-
-        <div className="mt-14 grid w-full max-w-4xl grid-cols-1 gap-4 text-left sm:grid-cols-3 sm:gap-5 md:mt-16">
-          {aboutPoints.map((point, i) => (
-            <FadeIn key={point.title} delay={0.1 + i * 0.1} y={30}>
-              <div className="h-full rounded-2xl border border-[#D7E2EA]/15 bg-[#D7E2EA]/[0.03] p-5">
-                <span
-                  className="mb-3 block h-[3px] w-8 rounded-full"
-                  style={{ backgroundColor: i % 2 === 0 ? '#22D3EE' : '#F59E0B' }}
-                />
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-[#D7E2EA]">
-                  {point.title}
-                </h3>
-                <p className="mt-2 text-sm font-light leading-relaxed text-[#D7E2EA]/70">
-                  {point.body}
-                </p>
-              </div>
-            </FadeIn>
+        <h2 id="judul-tentang" className="mt-2 text-3xl font-bold leading-9 tracking-tight lebar:text-4xl lebar:leading-[1.1]">{about.lead}</h2>
+        {about.body.map((text) => (
+          <p key={text} className="mt-3 max-w-prose text-base leading-6 text-white/90">{text}</p>
+        ))}
+        <dl className="mt-6 grid gap-4 lebar:grid-cols-3 lebar:gap-6">
+          {about.points.map((p) => (
+            <div key={p.title}>
+              <dt className="text-base font-bold leading-6">{p.title}</dt>
+              <dd className="mt-1 text-sm leading-5 text-white/80">{p.body}</dd>
+            </div>
           ))}
-        </div>
-
-        <FadeIn delay={0.1} y={30} className="mt-16 w-full md:mt-20">
-          <h3 className="mb-6 text-xs font-medium uppercase tracking-[0.3em] text-[#D7E2EA]/55 sm:text-sm">
-            Terhubung
-          </h3>
-          <SocialLinks />
-        </FadeIn>
-
-        <FadeIn delay={0.2} y={40} className="mt-16 md:mt-20">
-          <ContactButton href="#contact" />
-        </FadeIn>
+        </dl>
+        <a href={TELEGRAM} target="_blank" rel="noopener noreferrer" className="tekan tombol tombol-putih mt-6 lebar:w-max">
+          <Icon name="telegram" />
+          Kirim pesan di Telegram
+        </a>
       </div>
-    </section>
+    </dialog>
   )
 }
