@@ -1,10 +1,10 @@
-// Penjaga kelancaran: dari lama tiap bingkai, menentukan seberapa halus cakram digambar di perangkat ini.
+// Penjaga kelancaran: dari lama tiap bingkai, menentukan seberapa rapat gambar dibuat di perangkat ini.
 // Sasaran 60 gambar per detik; bila di mutu terendah pun hanya 30 (HP lambat atau mode hemat daya), sasarannya 30.
-const LOW = 0.5
+const LOW = 0.6
 const SMOOTH = 16.7
 
 export class Quality {
-  /** pengali kerapatan gambar, 0,5..1 */
+  /** pengali kerapatan gambar, 0,6..1 */
   value = 1
   /** mutu terendah pun masih tersendat: ayunan dihentikan, gambar hanya dibuat saat ada yang berubah */
   frozen = false

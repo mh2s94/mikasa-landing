@@ -4,24 +4,19 @@ interface Props {
   href: string
   title: string
   detail: string
-  tone: 'terbit' | 'putih' | 'arang'
+  tone: 'putih' | 'gelap'
   icon?: IconName
 }
 
-const tones = { terbit: 'bg-terbit', putih: 'bg-white', arang: 'bg-arang-700 text-white' } as const
-
-/** Tombol besar yang membuka situs lain. */
+/** Tombol besar yang membuka situs lain atau cara menghubungi. */
 export function Door({ href, title, detail, tone, icon = 'arrow' }: Props) {
   const outside = href.startsWith('http')
   return (
-    <a href={href} className={`pintu ${tones[tone]}`} {...(outside ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-      <span className="flex items-center justify-between gap-2 whitespace-nowrap text-[length:min(1rem,4.3vw)] font-semibold leading-5 tracking-tight">
-        {title}
-        {icon !== 'arrow' && <Icon name={icon} className="size-5" />}
-      </span>
-      <span className="mt-1 flex items-center justify-between gap-2 whitespace-nowrap text-[length:min(0.875rem,3.7vw)] leading-5">
-        <span className="opacity-80">{detail}</span>
-        {icon === 'arrow' && <Icon name="arrow" className="panah size-4 sempit:hidden" />}
+    <a href={href} className={`tekan pintu ${tone === 'putih' ? 'tombol-putih' : 'tombol-gelap'}`} {...(outside ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      <span className="whitespace-nowrap text-[length:min(1.0625rem,4.4vw)] font-bold leading-6 tracking-tight">{title}</span>
+      <span className="flex items-center justify-between gap-2 whitespace-nowrap text-[length:min(0.875rem,3.6vw)] font-semibold leading-5">
+        <span className={tone === 'putih' ? 'text-black/70' : 'text-white/85'}>{detail}</span>
+        <Icon name={icon} className="panah size-5" />
       </span>
     </a>
   )

@@ -16,9 +16,9 @@ export function usePager(motion: boolean): void {
     /** tujuan yang sudah dipilih (menu, fokus, atau lanjutan); diingat sampai tercapai, walau gulirnya sempat tersendat */
     let goal: number | null = null
 
-    const go = (top: number) => {
+    const go = (top: number, behavior: ScrollBehavior = motion ? 'smooth' : 'instant') => {
       goal = top
-      window.scrollTo({ top, behavior: motion ? 'smooth' : 'instant' })
+      window.scrollTo({ top, behavior })
     }
 
     const settle = () => {
@@ -64,7 +64,7 @@ export function usePager(motion: boolean): void {
       (e) => {
         const target = e.target as HTMLElement
         const scene = target.closest<HTMLElement>('.adegan')
-        if (scene && target.matches(':focus-visible')) go(scene.offsetTop)
+        if (scene && target.matches(':focus-visible')) go(scene.offsetTop, 'instant')
       },
       { signal },
     )

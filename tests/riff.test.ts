@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { BEAT, compose } from '../src/stage/riff.ts'
+import { BEAT, compose } from '../src/film/riff.ts'
 
 const day = [74, 51, 33, 24, 21, 28, 52, 71, 83, 88, 94, 101, 112, 106, 103, 110, 124, 148, 176, 198, 209, 196, 163, 121].map((v) => v / 209)
 

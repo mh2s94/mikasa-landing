@@ -13,10 +13,10 @@ export const mail = (subject: string): string => `mailto:${EMAIL}?subject=${enco
 export type SceneId = 'depan' | 'jaringan' | 'musik' | 'bot' | 'kontak'
 export const scenes = [
   { id: 'depan', label: 'Depan', icon: 'home' },
-  { id: 'jaringan', label: 'Jaringan', icon: 'wifi' },
-  { id: 'musik', label: 'Musik', icon: 'disc' },
+  { id: 'jaringan', label: 'Jaringan', icon: 'tower' },
+  { id: 'musik', label: 'Musik', icon: 'guitar' },
   { id: 'bot', label: 'Bot', icon: 'bot' },
-  { id: 'kontak', label: 'Kontak', icon: 'chat' },
+  { id: 'kontak', label: 'Kontak', icon: 'plane' },
 ] as const satisfies readonly { id: SceneId; label: string; icon: string }[]
 
 export type SocialIcon = 'instagram' | 'tiktok' | 'facebook'
