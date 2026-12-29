@@ -4,6 +4,7 @@ export const MONITOR = 'https://monitor.mikasa.me'
 export const VOUCHER = 'https://monitor.mikasa.me/#voucher'
 export const MAGAZINE = 'https://music.mikasa.me'
 export const TELEGRAM = 'https://t.me/mh2s94'
+export const BOT = { name: 'Mikasa Downloader', detail: 'Bot Telegram @MikasaDl_bot', href: 'https://t.me/MikasaDl_bot' } as const
 export const EMAIL = 'hello@mikasa.me'
 
 export const mail = (subject: string): string => `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`
@@ -20,8 +21,8 @@ export type SocialIcon = 'instagram' | 'tiktok' | 'facebook'
 export const socials: readonly { icon: SocialIcon; label: string; detail: string; href: string }[] = [
   { icon: 'instagram', label: 'Instagram', detail: '@mh2s___', href: 'https://www.instagram.com/mh2s___' },
   { icon: 'tiktok', label: 'TikTok', detail: '@mh2s___', href: 'https://www.tiktok.com/@mh2s___' },
-  { icon: 'facebook', label: 'Facebook', detail: 'Halaman resmi', href: 'https://www.facebook.com/share/1DRzKqCRbp/' },
-  { icon: 'facebook', label: 'Facebook', detail: 'Akun pribadi', href: 'https://www.facebook.com/share/1J4FuCdB3c/' },
+  { icon: 'facebook', label: 'Facebook', detail: 'Halaman', href: 'https://www.facebook.com/share/1DRzKqCRbp/' },
+  { icon: 'facebook', label: 'Facebook', detail: 'Pribadi', href: 'https://www.facebook.com/share/1J4FuCdB3c/' },
 ]
 
 export const about = {

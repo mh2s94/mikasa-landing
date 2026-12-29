@@ -56,7 +56,7 @@ html[data-gerak='on'] { scroll-behavior: smooth; }
     padding: 0 max(var(--tepi), env(safe-area-inset-right)) calc(var(--menu) + env(safe-area-inset-bottom)) max(var(--tepi), env(safe-area-inset-left));
   }
   .slot { @apply relative flex-1; min-height: 124px; }
-  @media (max-height: 520px) and (min-aspect-ratio: 11/10) { .slot { min-height: 84px; } }
+  @media (max-height: 520px) and (min-aspect-ratio: 11/10) { .slot { min-height: 72px; } .pintu { min-height: 60px; } }
 
   /* tombol besar menuju situs */
   .pintu {
