@@ -109,18 +109,19 @@ attribute float aBagi, aSisi, aNomor; attribute vec3 aLalu, aNanti; uniform floa
 void main(){ vBagi=aBagi; vSisi=aSisi; vNomor=aNomor; vec4 p=modelViewMatrix*vec4(position,1.), a=modelViewMatrix*vec4(aLalu,1.), b=modelViewMatrix*vec4(aNanti,1.); vec2 d=normalize(b.xy/-b.z-a.xy/-a.z+1e-6); p.xy+=vec2(-d.y,d.x)*aSisi*uTebal*max(.6,-p.z*.142); gl_Position=projectionMatrix*p; }`
 const PITA_WARNA = /* glsl */ `
 uniform float uJam, uMuncul; uniform vec3 uWarna, uPadam; uniform float uHidup[40]; varying float vBagi, vSisi, vNomor;
-void main(){ int n=int(vNomor+.5); float h=uHidup[n]; float t=fract(uJam*(.16+.05*fract(vNomor*.618))+vNomor*.381); float d=vBagi-t; float kepala=exp(-abs(d)*46.)+step(d,0.)*exp(d*7.)*.55; float s=1.-smoothstep(.15,1.,abs(vSisi)); float ujung=smoothstep(0.,.05,vBagi)*smoothstep(1.,.94,vBagi); float a=(.16+kepala*1.9)*s*ujung*smoothstep(vBagi-.15,vBagi+.02,uMuncul*1.2)*h; gl_FragColor=vec4(uWarna*a,a); }`
+void main(){ int n=int(vNomor+.5); float h=uHidup[n]; float t=fract(uJam*(.16+.05*fract(vNomor*.618))+vNomor*.381); float d=vBagi-t; float kepala=exp(-abs(d)*46.)+step(d,0.)*exp(d*7.)*.55; float s=1.-smoothstep(.15,1.,abs(vSisi)); float ujung=smoothstep(0.,.05,vBagi)*smoothstep(1.,.94,vBagi); float a=(.16*mix(.42,1.,h)+kepala*1.9*h)*s*ujung*smoothstep(vBagi-.15,vBagi+.02,uMuncul*1.2); gl_FragColor=vec4(mix(uPadam,uWarna,h)*a,a); }`
 const TITIK = /* glsl */ `
 attribute float aBesar, aNomor, aFase; uniform float uJam, uPx, uMuncul; uniform float uHidup[40]; varying float vH, vT;
 void main(){ int n=int(aNomor+.5); vH=uHidup[n]; vec4 p=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; float b=.82+.18*sin(uJam*(1.1+aFase)+aFase*40.); vT=b*smoothstep(aFase*.5,aFase*.5+.4,uMuncul); gl_PointSize=aBesar*uPx/-p.z*mix(.7,1.,b); }`
 const TITIK_WARNA = /* glsl */ `
-uniform vec3 uWarna, uPadam; uniform float uJam; varying float vH, vT;
-void main(){ float r=length(gl_PointCoord-.5)*2.; float inti=smoothstep(.16,.0,r), sinar=pow(max(0.,1.-r),2.6); float kedip=.45+.55*step(.5,fract(uJam*.8)); vec3 c=mix(uPadam*kedip,uWarna,vH); gl_FragColor=vec4(c*(inti*5.+sinar*.62)*vT,0.); }`
+uniform vec3 uWarna, uPadam; varying float vH, vT;
+void main(){ float r=length(gl_PointCoord-.5)*2.; float inti=smoothstep(.16,.0,r), sinar=pow(max(0.,1.-r),2.6); gl_FragColor=vec4(mix(uPadam*(inti*1.5+sinar*.14),uWarna*(inti*5.+sinar*.62),vH)*vT,0.); }`
 
-/** titik jaringan di lautan awan dan garis cahaya dari puncak menara; satu titik = satu perangkat. right = lebar sebaran ke kanan */
-export function buildNet(total: number, people: number, from: T.Vector3, right = 1) {
+/** titik jaringan di lautan awan dan garis cahaya dari puncak menara; satu titik = satu perangkat. Di layar lebar sebaran ke kanan dirapatkan, karena di situ tulisannya */
+export function buildNet(total: number, people: number, from: T.Vector3, tall: boolean) {
+  const right = tall ? 1 : 0.5
   const n = Math.min(40, total), group = new T.Group(), alive = { value: new Array<number>(40).fill(1) }, time = { value: 0 }, shown = { value: 0 }, px = { value: 1 }
-  const colour = { uWarna: { value: new T.Color(0.62, 0.86, 1.25) }, uPadam: { value: new T.Color(1.5, 0.12, 0.05) } }
+  const colour = { uWarna: { value: new T.Color(0.62, 0.86, 1.25) }, uPadam: { value: new T.Color(0.5, 0.55, 0.85) } }
   const random = (i: number) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v) }
   const spots = Array.from({ length: n }, (_, i) => {
     const a = i * 2.39996 + 0.5, r = 0.75 + 3.5 * Math.sqrt((i + 0.6) / n)
@@ -140,22 +141,38 @@ export function buildNet(total: number, people: number, from: T.Vector3, right =
   const ribbon = new T.BufferGeometry()
   for (const [name, list, size] of [['position', pos, 3], ['aLalu', before, 3], ['aNanti', after, 3], ['aBagi', part, 1], ['aSisi', side, 1], ['aNomor', id, 1]] as const) ribbon.setAttribute(name, new T.Float32BufferAttribute(list as number[], size))
   ribbon.setIndex(index)
-  const light = { transparent: true, depthWrite: false, blending: T.AdditiveBlending, premultipliedAlpha: true, toneMapped: false } as const
-  const lines = new T.Mesh(ribbon, new T.ShaderMaterial({ ...light, vertexShader: PITA, fragmentShader: PITA_WARNA, side: T.DoubleSide, uniforms: { uTebal: { value: 0.0075 }, uJam: time, uMuncul: shown, uHidup: alive, ...colour } }))
+  const shine = { transparent: true, depthWrite: false, blending: T.AdditiveBlending, premultipliedAlpha: true, toneMapped: false } as const
+  const lines = new T.Mesh(ribbon, new T.ShaderMaterial({ ...shine, vertexShader: PITA, fragmentShader: PITA_WARNA, side: T.DoubleSide, uniforms: { uTebal: { value: 0.0075 }, uJam: time, uMuncul: shown, uHidup: alive, ...colour } }))
   // titik perangkat, lalu kerlip kecil di sekitarnya: orang yang sedang terhubung
   const crowd = Math.min(420, people), p: number[] = [], big: number[] = [], who: number[] = [], phase: number[] = []
   spots.forEach((s, i) => { p.push(s.x, s.y, s.z); big.push(0.34); who.push(i); phase.push(random(i + 50)) })
-  for (let i = 0; i < crowd; i++) {
-    const s = spots[Math.floor(random(i + 100) * n)], a = random(i + 200) * 6.283, r = 0.08 + 0.42 * Math.sqrt(random(i + 300))
-    p.push(s.x + Math.sin(a) * r, s.y + 0.02 + 0.1 * random(i + 400), s.z + Math.cos(a) * r)
-    big.push(0.055 + 0.05 * random(i + 500)); who.push(spots.indexOf(s)); phase.push(random(i + 600))
-  }
+  for (let i = 0; i < crowd; i++) { p.push(0, 0, 0); big.push(0.055 + 0.05 * random(i + 500)); who.push(0); phase.push(random(i + 600)) }
   const dots = new T.BufferGeometry()
   for (const [name, list, size] of [['position', p, 3], ['aBesar', big, 1], ['aNomor', who, 1], ['aFase', phase, 1]] as const) dots.setAttribute(name, new T.Float32BufferAttribute(list as number[], size))
-  const glow = new T.Points(dots, new T.ShaderMaterial({ ...light, vertexShader: TITIK, fragmentShader: TITIK_WARNA, uniforms: { uJam: time, uPx: px, uMuncul: shown, uHidup: alive, ...colour }, depthTest: false }))
+  const glow = new T.Points(dots, new T.ShaderMaterial({ ...shine, vertexShader: TITIK, fragmentShader: TITIK_WARNA, uniforms: { uJam: time, uPx: px, uMuncul: shown, uHidup: alive, ...colour }, depthTest: false }))
   for (const o of [lines, glow]) { o.frustumCulled = false; o.renderOrder = 105 }
   group.add(lines, glow)
-  return { group, alive, time, shown, px }
+
+  // yang menyala dipilih dari yang paling terlihat: di dalam layar dan tidak tertutup tulisan; orangnya berkumpul di sana
+  const [edge, best] = tall ? [1.4, -2.2] : [2.9, 0.3]
+  const rank = (s: T.Vector3) => (Math.abs(s.x) * from.z / s.z > edge ? 10 : 0) + Math.abs(s.z - from.z - best)
+  const order = spots.map((_, i) => i).sort((a, b) => rank(spots[a]) - rank(spots[b]))
+  let lit = -1
+  const light = (up: number) => {
+    const count = Math.max(0, Math.min(n, up))
+    if (count === lit) return
+    lit = count
+    order.forEach((spot, k) => { alive.value[spot] = k < lit ? 1 : 0 })
+    const homes = Math.max(1, lit), spread = Math.min(1.8, Math.sqrt(n / homes)), at = dots.getAttribute('position'), owner = dots.getAttribute('aNomor')
+    for (let i = 0; i < crowd; i++) {
+      const k = order[Math.floor(random(i + 100) * homes)], s = spots[k], a = random(i + 200) * 6.283, r = 0.08 + 0.42 * spread * Math.sqrt(random(i + 300))
+      at.setXYZ(n + i, s.x + Math.sin(a) * r, s.y + 0.02 + 0.1 * random(i + 400), s.z + Math.cos(a) * r)
+      owner.setX(n + i, k)
+    }
+    at.needsUpdate = owner.needsUpdate = true
+  }
+  light(total)
+  return { group, light, time, shown, px }
 }
 
 const LENGKUNG = /* glsl */ `

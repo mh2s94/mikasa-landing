@@ -6,7 +6,7 @@ Menggulir berarti kamera turun menembus awan, dari atas lautan awan sampai ke ba
 | Bagian | Dunia | Benda 3D | Yang hidup di sana |
 |---|---|---|---|
 | Depan | `fajar`, matahari terbit | Nama sebagai huruf logam raksasa | Pembuka: kamera naik dari dalam awan, huruf muncul satu per satu |
-| Jaringan | `biru`, langit senja | Menara dengan lengkung Wi-Fi | Satu titik cahaya untuk tiap perangkat, kerlip untuk tiap orang yang terhubung; titik padam berkedip merah |
+| Jaringan | `biru`, langit senja | Menara dengan lengkung Wi-Fi | Satu titik cahaya untuk tiap perangkat, kerlip untuk tiap orang yang terhubung; titik yang padam diredupkan dan judulnya jadi netral ("14 titik dipantau") |
 | Musik | `gua`, asap menyala | Gitar krom | 24 fret = 24 jam. Riff memainkan keramaian jaringan, fretnya menyala dan asapnya ikut membara |
 | Bot | `siang`, awan putih | Ponsel | Layarnya memutar contoh percakapan dengan bot, berkas beterbangan di sekitarnya |
 | Kontak | `malam`, bulan dan bintang | Pesawat kertas | Terbang ke arah bulan dengan jejak cahaya |

@@ -127,7 +127,7 @@ const builders: Record<string, Builder> = {
     const group = new T.Group(), tower = buildTower(), scale = 0.0262
     tower.group.scale.setScalar(scale)
     tower.group.position.set(0, -1.28, -7.15)
-    const tip = new T.Vector3(0, -1.28 + tower.tip * scale, -7.15), net = buildNet(live.total, live.clients, tip, tall ? 1 : 0.5), signal = buildSignal()
+    const tip = new T.Vector3(0, -1.28 + tower.tip * scale, -7.15), net = buildNet(live.total, live.clients, tip, tall), signal = buildSignal()
     signal.mesh.position.copy(tip)
     group.add(tower.group, net.group, signal.mesh)
     return {
@@ -139,7 +139,7 @@ const builders: Record<string, Builder> = {
         net.shown.value = s
         signal.shown.value = f.motion ? smooth(0, 1.4, f.age) : 1
         net.px.value = f.height * f.ratio * 1.15
-        for (let i = 0; i < 40; i++) net.alive.value[i] = i < live.up ? 1 : 0
+        net.light(live.up)
         tower.lamp.color.setRGB(9, 0.5, 0.25).multiplyScalar(f.motion ? 0.12 + smooth(0.2, 1, Math.sin(f.t * 2.4)) : 1)
       },
     }
