@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 export interface Network {
   total: number
   up: number
-  down: number
   clients: number | null
   /** tinggi 0..1 untuk tiap jam, 0 = tengah malam; null bila belum ada datanya */
   hours: number[] | null
@@ -30,19 +29,14 @@ export function readNetwork(raw: unknown): Network | null {
   return {
     total,
     up: Math.min(total, count(part(devices, 'up'))),
-    down: Math.min(total, count(part(devices, 'down'))),
     clients: typeof clients === 'number' && clients >= 0 ? Math.round(clients) : null,
     hours: top > 0 ? values.map((v) => v / top) : null,
     peak: typeof peak === 'number' && Number.isInteger(peak) && peak >= 0 && peak < 24 ? peak : null,
   }
 }
 
-/** Kalimat status, dari yang paling penting. */
-export function headline({ total, up, down }: Network): string {
-  if (down > 0) return `${down} dari ${total} titik padam`
-  if (up < total) return `${up} dari ${total} titik menyala`
-  return `Semua ${total} titik menyala`
-}
+/** Kalimat status. Bila ada yang padam kalimatnya netral; rinciannya ada di halaman status. */
+export const headline = ({ total, up }: Network): string => (up < total ? `${total} titik dipantau` : `Semua ${total} titik menyala`)
 
 export const clock = (hour: number): string => `${String(hour).padStart(2, '0')}.00`
 

@@ -32,9 +32,10 @@ test('data jam yang bolong tidak merusak halaman', () => {
   assert.equal(readNetwork(reply({ clients: { total: null } }))!.clients, null)
 })
 
-test('kalimat status menyebut yang padam lebih dulu', () => {
+test('kalimat status netral saat ada titik yang padam atau tidak terbaca', () => {
   const say = (up: number, down: number) => headline(readNetwork(reply({ devices: { total: 34, up, down, unknown: 34 - up - down } }))!)
   assert.equal(say(34, 0), 'Semua 34 titik menyala')
-  assert.equal(say(31, 3), '3 dari 34 titik padam')
-  assert.equal(say(32, 0), '32 dari 34 titik menyala')
+  assert.equal(say(31, 3), '34 titik dipantau')
+  assert.equal(say(32, 0), '34 titik dipantau')
+  assert.equal(say(0, 34), '34 titik dipantau')
 })
